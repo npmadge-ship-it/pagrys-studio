@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
+  ChevronRight,
   ClipboardCheck,
   Compass,
   Download,
@@ -21,6 +22,7 @@ import { COURSE_REGISTRY, loadAllCourses, loadCourseById } from './data/courses'
 import { INTER_COURSE_CONTRASTS } from './data/crossCourse';
 import { useStudyStore } from './hooks/useStudyStore';
 import { buildSearchIndex } from './utils/search';
+import { getCourseTheme } from './utils/courseTheme';
 import { CommandPalette } from './components/CommandPalette';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { CourseGuideView } from './features/guide/CourseGuideView';
@@ -74,18 +76,21 @@ export const App: React.FC = () => {
     window.setTimeout(() => setToast(null), 4000);
   }, []);
 
-  const ensureCourseLoaded = useCallback(async (courseId: string) => {
-    if (loadedCourses[courseId]) return;
-    setLoadingCourse(true);
-    try {
-      const data = await loadCourseById(courseId);
-      if (data) {
-        setLoadedCourses((prev) => ({ ...prev, [data.id]: data }));
+  const ensureCourseLoaded = useCallback(
+    async (courseId: string) => {
+      if (loadedCourses[courseId]) return;
+      setLoadingCourse(true);
+      try {
+        const data = await loadCourseById(courseId);
+        if (data) {
+          setLoadedCourses((prev) => ({ ...prev, [data.id]: data }));
+        }
+      } finally {
+        setLoadingCourse(false);
       }
-    } finally {
-      setLoadingCourse(false);
-    }
-  }, [loadedCourses]);
+    },
+    [loadedCourses]
+  );
 
   const ensureAllCoursesLoaded = useCallback(async () => {
     if (Object.keys(loadedCourses).length >= COURSE_REGISTRY.length) return;
@@ -158,6 +163,43 @@ export const App: React.FC = () => {
   const activeGuideCourse = loadedCourses[activeGuideCourseId] ?? null;
   const errorBankCount = Object.keys(state.errorBank).length;
 
+  const activeNavTheme = getCourseTheme(
+    nav.view === 'guide'
+      ? activeGuideCourseId
+      : nav.courseId && nav.courseId !== 'all'
+      ? nav.courseId
+      : undefined
+  );
+
+  const breadcrumb = useMemo(() => {
+    const currentViewLabel =
+      NAV_ITEMS.find((item) => item.id === nav.view)?.label ?? 'Dashboard';
+
+    if (nav.view === 'guide') {
+      const entry = COURSE_REGISTRY.find((r) => r.meta.id === activeGuideCourseId);
+      return {
+        section: 'Guía Activa',
+        detail: entry ? `${entry.meta.code}: ${entry.meta.shortTitle}` : undefined,
+        courseId: activeGuideCourseId,
+      };
+    }
+
+    if (nav.courseId && nav.courseId !== 'all') {
+      const entry = COURSE_REGISTRY.find((r) => r.meta.id === nav.courseId);
+      return {
+        section: currentViewLabel,
+        detail: entry ? `${entry.meta.code}: ${entry.meta.shortTitle}` : undefined,
+        courseId: nav.courseId,
+      };
+    }
+
+    return {
+      section: currentViewLabel,
+      detail: undefined,
+      courseId: undefined,
+    };
+  }, [nav.view, nav.courseId, activeGuideCourseId]);
+
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -177,199 +219,222 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F8FAFC] flex flex-col">
-      {/* Barra superior fija discreta */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur dark:border-[#1F2937] dark:bg-[#111827]/95">
-        <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-5">
-          <div className="flex items-center gap-2 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Abrir menú de navegación"
-              className="lg:hidden flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 shrink-0"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSidebarCollapsed((c) => !c)}
-              aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
-              className="hidden lg:flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 shrink-0"
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavigate({ view: 'dashboard' })}
-              className="text-left min-w-0 py-1"
-            >
-              <div className="flex items-baseline gap-2 truncate">
-                <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-50">
+    <div className="min-h-screen bg-[#F4F6FA] text-[#0F172A] dark:bg-[#0D1117] dark:text-[#F1F5F9] flex">
+      {/* Sidebar Desktop fijo oscuro (248px / colapsable 68px) */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-[#0F172A] dark:bg-[#0B1120] border-r border-[#1E293B] transition-all duration-200 select-none ${
+          sidebarCollapsed ? 'w-[68px]' : 'w-[248px]'
+        }`}
+      >
+        {/* Marca arriba dentro del sidebar */}
+        <div
+          className={`flex items-center border-b border-[#1E293B] min-h-[56px] py-2 shrink-0 ${
+            sidebarCollapsed ? 'justify-center px-2' : 'px-3.5 gap-2.5'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => handleNavigate({ view: 'dashboard' })}
+            title="PAGRYS Studio — Dashboard"
+            className="flex items-center gap-2.5 min-w-0 text-left group"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] border border-white/15 text-xs font-bold tracking-tight text-white shadow-sm group-hover:bg-[#2563EB] transition-colors">
+              PS
+            </span>
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <div className="text-sm font-bold tracking-tight text-[#F8FAFC] leading-tight">
                   PAGRYS Studio
-                </span>
-                <span className="hidden md:inline legal-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                  ESSEG – APECOSE · Preparación SBS
-                </span>
+                </div>
+                <div className="text-[11px] font-normal text-[#94A3B8] leading-snug mt-0.5">
+                  ESSEG · APECOSE · Preparación SBS
+                </div>
               </div>
-            </button>
+            )}
+          </button>
+        </div>
+
+        {/* Navegación principal */}
+        <nav aria-label="Navegación principal" className="p-2.5 space-y-1 flex-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = nav.view === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={sidebarCollapsed ? item.label : undefined}
+                onClick={() =>
+                  handleNavigate({
+                    view: item.id,
+                    courseId: item.id === 'guide' ? activeGuideCourseId : 'all',
+                  })
+                }
+                className={`relative w-full min-h-[40px] flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                  sidebarCollapsed ? 'justify-center px-0' : ''
+                } ${
+                  active
+                    ? 'bg-[#1E293B] text-white font-semibold'
+                    : 'text-[#CBD5E1] font-medium hover:bg-[#1E293B] hover:text-white'
+                }`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${activeNavTheme.barBg}`}
+                  />
+                )}
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? 'text-white' : 'text-[#94A3B8]'
+                  }`}
+                />
+                {!sidebarCollapsed && (
+                  <span className="flex-1 text-left truncate">{item.label}</span>
+                )}
+                {!sidebarCollapsed && item.id === 'simulator' && errorBankCount > 0 && (
+                  <span className="legal-mono rounded-full bg-[#DC2626]/20 border border-[#DC2626]/40 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                    {errorBankCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {!sidebarCollapsed && (
+            <div className="pt-4 mt-4 border-t border-[#1E293B]">
+              <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                Cursos PAGRYS
+              </div>
+              <div className="space-y-1">
+                {COURSE_REGISTRY.map((entry) => {
+                  const active =
+                    nav.view === 'guide' && activeGuideCourseId === entry.meta.id;
+                  const cTheme = getCourseTheme(entry.meta.id);
+                  return (
+                    <button
+                      key={entry.meta.id}
+                      type="button"
+                      onClick={() =>
+                        handleNavigate({ view: 'guide', courseId: entry.meta.id })
+                      }
+                      className={`relative w-full min-h-[38px] flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-xs transition-colors ${
+                        active
+                          ? `${cTheme.sidebarActiveBg} font-semibold`
+                          : 'text-[#CBD5E1] font-medium hover:bg-[#1E293B] hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${cTheme.barBg}`}
+                        />
+                      )}
+                      <span
+                        className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${cTheme.sidebarBadge}`}
+                      >
+                        C{entry.meta.order}
+                      </span>
+                      <span className="truncate">{entry.meta.shortTitle}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </nav>
+
+        {!sidebarCollapsed && (
+          <div className="px-4 py-3 border-t border-[#1E293B] text-[11px] text-[#94A3B8] shrink-0">
+            <div className="font-semibold text-[#E2E8F0]">ESSEG · APECOSE</div>
+            <div className="mt-0.5 text-[#64748B]">Fuente estricta · 100% local</div>
           </div>
+        )}
+      </aside>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Buscador Global Cmd+K */}
-            <button
-              type="button"
-              onClick={() => setCmdOpen(true)}
-              aria-label="Abrir buscador global"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 sm:px-3 text-xs text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <Search className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Buscar…</span>
-              <kbd className="hidden md:inline legal-mono rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Menú Respaldo (.json) */}
-            <div className="relative">
+      {/* Drawer Móvil / iPad (< 1024px) — mismo estilo oscuro ejecutivo */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/60 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú móvil"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-[272px] max-w-[85vw] bg-[#0F172A] dark:bg-[#0B1120] border-r border-[#1E293B] h-full flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#1E293B] px-4 py-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1E3A8A] border border-white/15 text-xs font-bold text-white">
+                  PS
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[#F8FAFC] truncate">
+                    PAGRYS Studio
+                  </div>
+                  <div className="text-[11px] text-[#94A3B8] truncate">
+                    ESSEG · APECOSE · Preparación SBS
+                  </div>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => setBackupMenuOpen((v) => !v)}
-                aria-expanded={backupMenuOpen}
-                aria-label="Respaldo de progreso en JSON"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Cerrar menú"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-[#1E293B] hover:text-white shrink-0"
               >
-                <Download className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden sm:inline">Respaldo (.json)</span>
+                <X className="h-5 w-5" />
               </button>
-
-              {backupMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setBackupMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 z-40 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-[#111827]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        exportProgress();
-                        setBackupMenuOpen(false);
-                        showToast('ok', 'Respaldo JSON exportado.');
-                      }}
-                      className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <Download className="h-4 w-4 text-[#1E3A8A] dark:text-[#60A5FA]" />
-                      Exportar progreso (.json)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      <Upload className="h-4 w-4 text-[#059669] dark:text-emerald-400" />
-                      Importar progreso (.json)
-                    </button>
-                  </div>
-                </>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={handleImportFile}
-              />
             </div>
 
-            {/* Toggle Light/Dark persistente */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                state.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
-              }
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              {state.theme === 'dark' ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
+            <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = nav.view === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      handleNavigate({
+                        view: item.id,
+                        courseId: item.id === 'guide' ? activeGuideCourseId : 'all',
+                      })
+                    }
+                    className={`relative w-full min-h-[44px] flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                      active
+                        ? 'bg-[#1E293B] text-white font-semibold'
+                        : 'text-[#CBD5E1] font-medium hover:bg-[#1E293B] hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${activeNavTheme.barBg}`}
+                      />
+                    )}
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-[#94A3B8]'}`} />
+                    <span className="flex-1 text-left">{item.label}</span>
+                    {item.id === 'simulator' && errorBankCount > 0 && (
+                      <span className="legal-mono rounded-full bg-[#DC2626]/20 border border-[#DC2626]/40 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                        {errorBankCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
 
-      {/* Toast discreto de Export/Import */}
-      {toast && (
-        <div
-          role="status"
-          className={`fixed bottom-4 right-4 z-50 rounded-lg border px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg ${
-            toast.tone === 'ok'
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
-              : 'border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
-          }`}
-        >
-          {toast.text}
-        </div>
-      )}
-
-      <div className="flex flex-1 min-h-0">
-        {/* Sidebar Desktop colapsable */}
-        <aside
-          className={`hidden lg:flex flex-col shrink-0 border-r border-[#E2E8F0] bg-white dark:border-[#1F2937] dark:bg-[#111827] transition-all ${
-            sidebarCollapsed ? 'w-[68px]' : 'w-60'
-          }`}
-        >
-          <nav aria-label="Navegación principal" className="p-2.5 space-y-1 flex-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = nav.view === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={sidebarCollapsed ? item.label : undefined}
-                  onClick={() =>
-                    handleNavigate({
-                      view: item.id,
-                      courseId: item.id === 'guide' ? activeGuideCourseId : 'all',
-                    })
-                  }
-                  className={`w-full min-h-[42px] flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#1E3A8A]/10 text-[#1E3A8A] font-semibold dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {!sidebarCollapsed && (
-                    <span className="flex-1 text-left truncate">{item.label}</span>
-                  )}
-                  {!sidebarCollapsed && item.id === 'simulator' && errorBankCount > 0 && (
-                    <span className="legal-mono rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-[#DC2626] dark:bg-red-950/60 dark:text-red-300">
-                      {errorBankCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            {!sidebarCollapsed && (
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800">
-                <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="pt-4 mt-4 border-t border-[#1E293B]">
+                <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                   Cursos PAGRYS
                 </div>
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {COURSE_REGISTRY.map((entry) => {
                     const active =
                       nav.view === 'guide' && activeGuideCourseId === entry.meta.id;
+                    const cTheme = getCourseTheme(entry.meta.id);
                     return (
                       <button
                         key={entry.meta.id}
@@ -377,119 +442,192 @@ export const App: React.FC = () => {
                         onClick={() =>
                           handleNavigate({ view: 'guide', courseId: entry.meta.id })
                         }
-                        className={`w-full min-h-[38px] flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs transition-colors ${
+                        className={`relative w-full min-h-[44px] flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
                           active
-                            ? 'bg-slate-100 font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100'
-                            : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800/50'
+                            ? `${cTheme.sidebarActiveBg} font-semibold`
+                            : 'text-[#CBD5E1] font-medium hover:bg-[#1E293B] hover:text-white'
                         }`}
                       >
-                        <span className="legal-mono text-[10px] font-semibold text-[#1E3A8A] dark:text-[#60A5FA]">
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${cTheme.barBg}`}
+                          />
+                        )}
+                        <span
+                          className={`inline-flex items-center justify-center rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${cTheme.sidebarBadge}`}
+                        >
                           C{entry.meta.order}
                         </span>
-                        <span className="truncate">{entry.meta.shortTitle}</span>
+                        <span className="truncate">{entry.meta.title}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
-            )}
-          </nav>
+            </nav>
 
-          {!sidebarCollapsed && (
-            <div className="p-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-              <div className="font-medium text-slate-700 dark:text-slate-300">
-                ESSEG – APECOSE
-              </div>
-              <div className="legal-mono mt-0.5">Fuente estricta · 100% local</div>
+            <div className="px-4 py-3 border-t border-[#1E293B] text-[11px] text-[#94A3B8]">
+              <div className="font-semibold text-[#E2E8F0]">ESSEG · APECOSE</div>
+              <div className="mt-0.5 text-[#64748B]">Fuente estricta · 100% local</div>
             </div>
-          )}
-        </aside>
+          </div>
+        </div>
+      )}
 
-        {/* Drawer Móvil / iPad */}
-        {mobileMenuOpen && (
-          <div
-            className="fixed inset-0 z-50 lg:hidden flex bg-slate-950/50"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menú móvil"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <div
-              className="w-72 max-w-[85vw] bg-white dark:bg-[#111827] h-full flex flex-col shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-                <div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-slate-50">
-                    PAGRYS Studio
-                  </div>
-                  <div className="legal-mono text-[10px] text-slate-500">
-                    ESSEG – APECOSE · SBS
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Cerrar menú"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+      {/* Columna principal: Topbar (56px) + Lienzo */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-14 border-b border-[#E2E8F0] bg-white/95 backdrop-blur dark:border-[#1F2937] dark:bg-[#161B22]/95">
+          <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-6">
+            {/* Izquierda: toggle sidebar + breadcrumb limpio */}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Abrir menú de navegación"
+                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-lg text-[#475569] hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-[#1F2937] shrink-0"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed((c) => !c)}
+                aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'}
+                className="hidden lg:flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1F2937] dark:hover:text-[#F1F5F9] shrink-0 transition-colors"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" />
+                )}
+              </button>
+
+              {/* Marca compacta solo en móvil (< lg) + breadcrumb limpio */}
+              <nav aria-label="Ruta actual" className="flex items-center gap-1.5 text-sm min-w-0">
+                <span className="lg:hidden inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#1E3A8A] text-[10px] font-bold text-white mr-1">
+                  PS
+                </span>
+                <span
+                  className={
+                    breadcrumb.detail
+                      ? 'text-[#64748B] dark:text-[#94A3B8] font-medium truncate'
+                      : 'text-[#0F172A] dark:text-[#F1F5F9] font-semibold truncate'
+                  }
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = nav.view === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        handleNavigate({
-                          view: item.id,
-                          courseId: item.id === 'guide' ? activeGuideCourseId : 'all',
-                        })
-                      }
-                      className={`w-full min-h-[46px] flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-                        active
-                          ? 'bg-[#1E3A8A]/10 text-[#1E3A8A] font-semibold dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]'
-                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-
-                <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
-                  <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Cursos Base
-                  </div>
-                  {COURSE_REGISTRY.map((entry) => (
-                    <button
-                      key={entry.meta.id}
-                      type="button"
-                      onClick={() =>
-                        handleNavigate({ view: 'guide', courseId: entry.meta.id })
-                      }
-                      className="w-full min-h-[44px] flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                    >
-                      <span className="legal-mono text-[#1E3A8A] dark:text-[#60A5FA] font-semibold">
-                        C{entry.meta.order}
-                      </span>
-                      <span>{entry.meta.title}</span>
-                    </button>
-                  ))}
-                </div>
+                  {breadcrumb.section}
+                </span>
+                {breadcrumb.detail && (
+                  <>
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <span className="font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                      {breadcrumb.detail}
+                    </span>
+                  </>
+                )}
               </nav>
             </div>
+
+            {/* Derecha: Buscar ⌘K, Respaldo (.json) y Toggle Dark Mode */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                aria-label="Abrir buscador global"
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 sm:px-3 text-xs font-medium text-[#475569] hover:border-slate-300 hover:bg-slate-100/80 hover:text-[#0F172A] dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#94A3B8] dark:hover:border-slate-600 dark:hover:text-[#F1F5F9] transition-colors"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">Buscar…</span>
+                <kbd className="hidden md:inline legal-mono rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#475569] dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#94A3B8]">
+                  ⌘K
+                </kbd>
+              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setBackupMenuOpen((v) => !v)}
+                  aria-expanded={backupMenuOpen}
+                  aria-label="Respaldo de progreso en JSON"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 sm:px-3 text-xs font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937] transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">Respaldo (.json)</span>
+                </button>
+
+                {backupMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-30"
+                      onClick={() => setBackupMenuOpen(false)}
+                    />
+                    <div className="absolute right-0 z-40 mt-1.5 w-56 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg dark:border-[#30363D] dark:bg-[#161B22]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          exportProgress();
+                          setBackupMenuOpen(false);
+                          showToast('ok', 'Respaldo JSON exportado.');
+                        }}
+                        className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#334155] hover:bg-slate-100 dark:text-[#E2E8F0] dark:hover:bg-[#1F2937]"
+                      >
+                        <Download className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" />
+                        Exportar progreso (.json)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#334155] hover:bg-slate-100 dark:text-[#E2E8F0] dark:hover:bg-[#1F2937]"
+                      >
+                        <Upload className="h-4 w-4 text-[#059669] dark:text-emerald-400" />
+                        Importar progreso (.json)
+                      </button>
+                    </div>
+                  </>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={handleImportFile}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  state.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+                }
+                className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937] transition-colors"
+              >
+                {state.theme === 'dark' ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Toast discreto de Export/Import */}
+        {toast && (
+          <div
+            role="status"
+            className={`fixed bottom-4 right-4 z-50 rounded-lg border px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg ${
+              toast.tone === 'ok'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100'
+                : 'border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950 dark:text-red-100'
+            }`}
+          >
+            {toast.text}
           </div>
         )}
 
         {/* Contenido Principal */}
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+        <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
           {nav.view === 'dashboard' && (
             <DashboardView
               registry={COURSE_REGISTRY}
@@ -501,16 +639,11 @@ export const App: React.FC = () => {
 
           {nav.view === 'guide' && (
             <CourseGuideView
-              registry={COURSE_REGISTRY}
               course={activeGuideCourse}
               loading={loadingCourse}
-              selectedCourseId={activeGuideCourseId}
               selectedModuleId={nav.moduleId}
               highlightedItemId={nav.itemId}
               completedModules={state.completedModules}
-              onSelectCourse={(cid) =>
-                handleNavigate({ view: 'guide', courseId: cid })
-              }
               onSelectModule={(mid) =>
                 handleNavigate({
                   view: 'guide',

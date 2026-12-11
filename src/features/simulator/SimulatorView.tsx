@@ -20,6 +20,7 @@ import type {
   QuizSessionSummary,
   TrapCase,
 } from '../../types/study';
+import { getCourseTheme } from '../../utils/courseTheme';
 import { RichText } from '../../components/RichText';
 
 interface SimulatorViewProps {
@@ -79,6 +80,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
   }, [courseScope, mode]);
 
   const currentPracticeQ = scopedQuestions[Math.min(pIdx, Math.max(0, scopedQuestions.length - 1))];
+  const practiceTheme = getCourseTheme(currentPracticeQ?.courseId);
+  const scopeTheme = getCourseTheme(courseScope === 'all' ? undefined : courseScope);
+  const defaultTheme = getCourseTheme();
 
   const handlePracticeSelect = (key: McqOptionKey) => {
     if (!currentPracticeQ || pSelected !== null) return;
@@ -176,56 +180,66 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
   const activeErrItem = errorBankItems[safeErrIdx];
 
   return (
-    <div className="space-y-6 editorial-measure">
-      <header className="space-y-1.5">
-        <p className="legal-mono text-xs font-semibold uppercase tracking-wider text-[#1E3A8A] dark:text-[#60A5FA]">
+    <div className="space-y-5 editorial-measure">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
           Opción Múltiple (A/B/C/D) · Distractores 100% Fuente Base
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
           Simulador de Examen y Banco de Errores
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
           Toda pregunta o caso trampa fallado ingresa automáticamente al Banco de Errores y solo
           egresa tras <strong>2 aciertos consecutivos</strong>.
         </p>
       </header>
 
-      {/* Selector de modo */}
-      <div className="flex flex-wrap gap-2">
+      {/* Selector de modo con tabs underline unificados (UI-03) */}
+      <div
+        role="tablist"
+        aria-label="Modos del simulador"
+        className="flex flex-wrap gap-1 border-b border-[#E2E8F0] dark:border-[#1F2937]"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === 'practice'}
           onClick={() => setMode('practice')}
-          className={`min-h-[42px] rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+          className={`min-h-[42px] -mb-px px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors ${
             mode === 'practice'
-              ? 'bg-[#1E3A8A] text-white dark:bg-[#60A5FA] dark:text-slate-950'
-              : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+              ? defaultTheme.tabActive
+              : 'border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
           }`}
         >
           Modo Práctica
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === 'exam'}
           onClick={() => setMode('exam')}
-          className={`min-h-[42px] rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+          className={`min-h-[42px] -mb-px px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors ${
             mode === 'exam'
-              ? 'bg-[#1E3A8A] text-white dark:bg-[#60A5FA] dark:text-slate-950'
-              : 'border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+              ? defaultTheme.tabActive
+              : 'border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
           }`}
         >
           Examen Cronometrado
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === 'errors'}
           onClick={() => {
             setMode('errors');
             setErrIdx(0);
             setErrSelected(null);
             setErrTrapRevealed(false);
           }}
-          className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-[42px] -mb-px items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors ${
             mode === 'errors'
-              ? 'bg-[#DC2626] text-white'
-              : 'border border-red-200 bg-red-50/70 text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300'
+              ? 'border-b-2 border-[#DC2626] text-[#DC2626] dark:border-red-400 dark:text-red-400'
+              : 'border-b-2 border-transparent text-[#DC2626]/80 hover:text-[#DC2626] dark:text-red-400/80 dark:hover:text-red-300'
           }`}
         >
           <AlertCircle className="h-4 w-4" />
@@ -233,31 +247,32 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
         </button>
       </div>
 
-      {/* Filtro de curso */}
+      {/* Filtro de curso por color de curso (UI-03) */}
       <div className="flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => setCourseScope('all')}
-          className={`min-h-[36px] rounded-md border px-3 py-1 text-xs font-medium ${
+          className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs transition-colors ${
             courseScope === 'all'
-              ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
-              : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+              ? defaultTheme.filterActive
+              : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
           }`}
         >
           Mixto SBS ({allQuestions.length})
         </button>
         {registry.map((r) => {
           const count = allQuestions.filter((q) => q.courseId === r.meta.id).length;
+          const cTheme = getCourseTheme(r.meta.id);
           return (
             <button
               key={r.meta.id}
               type="button"
               disabled={count === 0}
               onClick={() => setCourseScope(r.meta.id)}
-              className={`min-h-[36px] rounded-md border px-3 py-1 text-xs font-medium disabled:opacity-40 ${
+              className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs disabled:opacity-40 transition-colors ${
                 courseScope === r.meta.id
-                  ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+                  ? cTheme.filterActive
+                  : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
               }`}
             >
               {r.meta.code} ({count})
@@ -270,31 +285,36 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
       {mode === 'practice' && (
         <>
           {!currentPracticeQ ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#111827]">
+            <div className="exec-card p-8 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
               No hay preguntas disponibles para este filtro.
             </div>
           ) : (
-            <article className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#111827] space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <span className="legal-mono rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                    {currentPracticeQ.courseId.toUpperCase()} · {currentPracticeQ.id}
+            <article className={`exec-card ${practiceTheme.cardTopBorder} p-5 sm:p-6 space-y-5`}>
+              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1F2937]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-xs font-semibold ${practiceTheme.pill}`}
+                  >
+                    {currentPracticeQ.courseId.toUpperCase()}
+                  </span>
+                  <span className="legal-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    {currentPracticeQ.id}
                   </span>
                   {currentPracticeQ.tags.map((t) => (
                     <span
                       key={t}
-                      className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400"
+                      className="rounded-md border border-[#E2E8F0] px-2 py-0.5 text-[11px] font-medium text-[#475569] dark:border-[#30363D] dark:text-[#94A3B8]"
                     >
                       {t}
                     </span>
                   ))}
                 </div>
-                <span className="legal-mono text-xs text-slate-500 dark:text-slate-400">
+                <span className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                   {pIdx + 1} / {scopedQuestions.length}
                 </span>
               </div>
 
-              <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-50">
+              <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
                 <RichText text={currentPracticeQ.stem} />
               </h2>
 
@@ -303,7 +323,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   const isChosen = pSelected === opt.key;
                   const isCorrect = opt.key === currentPracticeQ.correctKey;
                   let style =
-                    'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800';
+                    'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-slate-300 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:hover:bg-[#1F2937]';
                   if (pSelected !== null) {
                     if (isCorrect) {
                       style =
@@ -313,7 +333,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         'border-red-400 bg-red-50 text-red-950 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100';
                     } else {
                       style =
-                        'border-slate-200 bg-slate-50/50 opacity-75 dark:border-slate-800 dark:bg-slate-900/30';
+                        'border-[#E2E8F0] bg-[#F8FAFC]/60 opacity-75 dark:border-[#1F2937] dark:bg-[#0D1117]/30';
                     }
                   }
 
@@ -355,27 +375,27 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100">
+                    <p className="text-sm leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
                       <RichText text={currentPracticeQ.explanation} />
                     </p>
-                    <div className="legal-mono text-xs text-slate-600 dark:text-slate-400">
+                    <div className="legal-mono text-xs text-[#475569] dark:text-[#94A3B8]">
                       Sustento: {currentPracticeQ.sourceRef}
                     </div>
                   </div>
 
                   {/* Por qué fallan los distractores */}
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60 space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1F2937] dark:bg-[#0D1117]/70 space-y-2">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                       Análisis de alternativas (por qué fallan los distractores)
                     </div>
-                    <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                    <ul className="space-y-1.5 text-xs sm:text-sm text-[#334155] dark:text-[#CBD5E1]">
                       {(['A', 'B', 'C', 'D'] as McqOptionKey[]).map((k) => (
                         <li key={k} className="flex items-start gap-2">
                           <span
                             className={`legal-mono font-bold shrink-0 ${
                               k === currentPracticeQ.correctKey
                                 ? 'text-[#059669] dark:text-emerald-400'
-                                : 'text-slate-500'
+                                : 'text-[#64748B]'
                             }`}
                           >
                             {k}:
@@ -390,7 +410,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0] dark:border-[#1F2937]">
                 <button
                   type="button"
                   disabled={pIdx === 0}
@@ -398,7 +418,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     setPIdx((i) => Math.max(0, i - 1));
                     setPSelected(null);
                   }}
-                  className="min-h-[42px] rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300"
+                  className="min-h-[42px] rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-40 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1]"
                 >
                   Anterior
                 </button>
@@ -409,7 +429,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     setPIdx((i) => Math.min(scopedQuestions.length - 1, i + 1));
                     setPSelected(null);
                   }}
-                  className="min-h-[42px] rounded-lg bg-[#1E3A8A] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40 dark:bg-[#60A5FA] dark:text-slate-950"
+                  className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-40 transition-colors ${practiceTheme.solidButton}`}
                 >
                   Siguiente pregunta
                 </button>
@@ -421,31 +441,33 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
       {/* ================= EXAMEN CRONOMETRADO ================= */}
       {mode === 'exam' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#111827] space-y-5">
+        <div className="exec-card p-5 sm:p-6 space-y-5">
           {!examActive ? (
             <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+              <h2 className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
                 Configurar Examen Cronometrado
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
                 Sin pistas inmediatas. Puedes pausar el reloj, marcar preguntas para revisar y al
                 finalizar obtendrás el reporte desglosado por curso.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   Cantidad de preguntas:
                 </span>
                 {[10, 20, 40, scopedQuestions.length]
-                  .filter((v, idx, arr) => v > 0 && v <= scopedQuestions.length && arr.indexOf(v) === idx)
+                  .filter(
+                    (v, idx, arr) => v > 0 && v <= scopedQuestions.length && arr.indexOf(v) === idx
+                  )
                   .map((sz) => (
                     <button
                       key={sz}
                       type="button"
                       onClick={() => setExamSize(sz)}
-                      className={`legal-mono min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                      className={`legal-mono min-h-[38px] rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                         examSize === sz
-                          ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
-                          : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300'
+                          ? scopeTheme.filterActive
+                          : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1]'
                       }`}
                     >
                       {sz} preguntas
@@ -456,7 +478,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 type="button"
                 disabled={scopedQuestions.length === 0}
                 onClick={startExam}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#172554] dark:bg-[#60A5FA] dark:text-slate-950"
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${scopeTheme.solidButton}`}
               >
                 <Play className="h-4 w-4" /> Iniciar Examen Cronometrado
               </button>
@@ -481,12 +503,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
                 return (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4 dark:border-[#1F2937]">
                       <div>
-                        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+                        <h2 className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
                           Resultado del Simulacro
                         </h2>
-                        <p className="legal-mono text-xs text-slate-500 mt-1">
+                        <p className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">
                           Tiempo empleado: {formatClock(examSeconds)}
                         </p>
                       </div>
@@ -500,31 +522,34 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         >
                           {pct}%
                         </div>
-                        <div className="legal-mono text-xs text-slate-500">
+                        <div className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                           {correctCount} / {examQuestions.length} correctas
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {Object.entries(breakdown).map(([cid, stat]) => (
-                        <div
-                          key={cid}
-                          className="rounded-lg border border-slate-200 p-3 dark:border-slate-800 flex items-center justify-between"
-                        >
-                          <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                            {cid.toUpperCase()}
-                          </span>
-                          <span className="legal-mono text-sm font-semibold">
-                            {stat.correct}/{stat.total} (
-                            {Math.round((stat.correct / stat.total) * 100)}%)
-                          </span>
-                        </div>
-                      ))}
+                      {Object.entries(breakdown).map(([cid, stat]) => {
+                        const cTheme = getCourseTheme(cid);
+                        return (
+                          <div
+                            key={cid}
+                            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#1F2937] dark:bg-[#0D1117]/60 flex items-center justify-between"
+                          >
+                            <span className={`rounded px-2 py-0.5 text-xs font-bold ${cTheme.chip}`}>
+                              {cid.toUpperCase()}
+                            </span>
+                            <span className="legal-mono text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                              {stat.correct}/{stat.total} (
+                              {Math.round((stat.correct / stat.total) * 100)}%)
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                         Revisión detallada
                       </h3>
                       {examQuestions.map((q, idx) => {
@@ -539,7 +564,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                                 : 'border-red-200 bg-red-50/50 dark:border-red-900/60 dark:bg-red-950/20'
                             }`}
                           >
-                            <div className="font-medium text-slate-900 dark:text-slate-100">
+                            <div className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                               <span className="legal-mono mr-1.5">{idx + 1}.</span>
                               <RichText text={q.stem} />
                             </div>
@@ -549,9 +574,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                                 {q.correctKey}
                               </strong>
                             </div>
-                            <p className="text-xs text-slate-700 dark:text-slate-300">
+                            <p className="text-xs text-[#334155] dark:text-[#CBD5E1]">
                               <RichText text={q.explanation} />{' '}
-                              <span className="legal-mono text-slate-500">({q.sourceRef})</span>
+                              <span className="legal-mono text-[#64748B]">({q.sourceRef})</span>
                             </p>
                           </div>
                         );
@@ -561,7 +586,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setExamActive(false)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-semibold text-white dark:bg-[#60A5FA] dark:text-slate-950"
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${defaultTheme.solidButton}`}
                     >
                       <RotateCcw className="h-4 w-4" /> Nuevo Simulacro
                     </button>
@@ -575,28 +600,33 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               if (!q) return null;
               const chosen = examAnswers[q.id];
               const isFlagged = Boolean(examFlagged[q.id]);
+              const qTheme = getCourseTheme(q.courseId);
               return (
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#1F2937]">
                     <div className="flex items-center gap-2">
-                      <span className="legal-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="legal-mono text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
                         Pregunta {examIdx + 1} / {examQuestions.length}
                       </span>
-                      <span className="legal-mono rounded bg-slate-100 px-2 py-0.5 text-xs dark:bg-slate-800">
+                      <span className={`rounded px-2 py-0.5 text-xs font-bold ${qTheme.chip}`}>
                         {q.courseId.toUpperCase()}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="legal-mono inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                      <span className="legal-mono inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-[#0F172A] dark:bg-[#0D1117] dark:text-[#F1F5F9]">
                         <Clock className="h-3.5 w-3.5" />
                         {formatClock(examSeconds)}
                       </span>
                       <button
                         type="button"
                         onClick={() => setExamPaused((p) => !p)}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1]"
                       >
-                        {examPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                        {examPaused ? (
+                          <Play className="h-3.5 w-3.5" />
+                        ) : (
+                          <Pause className="h-3.5 w-3.5" />
+                        )}
                         {examPaused ? 'Reanudar' : 'Pausar'}
                       </button>
                       <button
@@ -607,7 +637,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         className={`inline-flex min-h-[36px] items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
                           isFlagged
                             ? 'border-amber-400 bg-amber-50 text-[#D97706] dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                            : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
+                            : 'border-[#E2E8F0] bg-white text-[#475569] dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#94A3B8]'
                         }`}
                       >
                         <Flag className="h-3.5 w-3.5" />
@@ -628,12 +658,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                           onClick={() => setExamIdx(i)}
                           className={`legal-mono h-8 w-8 rounded text-xs font-semibold border transition-colors ${
                             i === examIdx
-                              ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
+                              ? defaultTheme.filterActive
                               : flagged
-                              ? 'border-amber-400 bg-amber-50 text-[#D97706] dark:bg-amber-950/40 dark:text-amber-300'
+                              ? 'border-amber-400 bg-amber-50 text-[#D97706] dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                               : answered
                               ? 'border-emerald-300 bg-emerald-50 text-[#059669] dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
-                              : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
+                              : 'border-[#E2E8F0] bg-white text-[#475569] dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#94A3B8]'
                           }`}
                         >
                           {i + 1}
@@ -642,7 +672,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     })}
                   </div>
 
-                  <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-50">
+                  <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
                     <RichText text={q.stem} />
                   </h2>
 
@@ -656,8 +686,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         }
                         className={`w-full min-h-[48px] flex items-start gap-3 rounded-lg border p-3.5 text-left text-sm transition-colors ${
                           chosen === opt.key
-                            ? 'border-[#1E3A8A] bg-[#1E3A8A]/8 text-slate-900 dark:border-[#60A5FA] dark:bg-[#60A5FA]/15 dark:text-slate-50'
-                            : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:hover:bg-slate-800'
+                            ? qTheme.filterActive
+                            : 'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:hover:bg-[#1F2937]'
                         }`}
                       >
                         <span className="legal-mono font-bold shrink-0 mt-0.5">{opt.key})</span>
@@ -668,12 +698,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1F2937]">
                     <button
                       type="button"
                       disabled={examIdx === 0}
                       onClick={() => setExamIdx((i) => Math.max(0, i - 1))}
-                      className="min-h-[42px] rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-medium disabled:opacity-40 dark:border-slate-700"
+                      className="min-h-[42px] rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#334155] disabled:opacity-40 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1]"
                     >
                       Anterior
                     </button>
@@ -682,7 +712,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setExamIdx((i) => i + 1)}
-                          className="min-h-[42px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-slate-100 dark:text-slate-950"
+                          className={`min-h-[42px] rounded-lg px-4 py-2 text-xs font-semibold ${defaultTheme.solidButton}`}
                         >
                           Siguiente
                         </button>
@@ -708,7 +738,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
       {mode === 'errors' && (
         <div className="space-y-4">
           {errorBankItems.length === 0 ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-8 text-center dark:border-emerald-900/60 dark:bg-emerald-950/20 space-y-2">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/75 p-8 text-center dark:border-emerald-900/60 dark:bg-emerald-950/20 space-y-2">
               <CheckCircle2 className="h-8 w-8 mx-auto text-[#059669] dark:text-emerald-400" />
               <h2 className="text-base font-semibold text-emerald-950 dark:text-emerald-100">
                 Banco de Errores limpio
@@ -718,25 +748,25 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               </p>
             </div>
           ) : activeErrItem ? (
-            <article className="rounded-xl border border-red-200 bg-white p-5 sm:p-6 dark:border-red-900/60 dark:bg-[#111827] space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+            <article className="exec-card border-t-[3px] border-t-[#DC2626] dark:border-t-red-500 p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#1F2937]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="legal-mono rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-[#DC2626] dark:bg-red-950/60 dark:text-red-300">
+                  <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-[#DC2626] dark:bg-red-950/60 dark:text-red-300">
                     {activeErrItem.kind === 'mcq' ? 'Pregunta MCQ' : 'Caso Trampa'} ·{' '}
                     {activeErrItem.entry.courseId.toUpperCase()}
                   </span>
-                  <span className="legal-mono rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-[#D97706] dark:bg-amber-950/50 dark:text-amber-300">
+                  <span className="legal-mono rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-[#D97706] dark:bg-amber-950/50 dark:text-amber-300">
                     Racha para egresar: {activeErrItem.entry.consecutiveCorrect}/2
                   </span>
                 </div>
-                <span className="legal-mono text-xs text-slate-500">
+                <span className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                   {safeErrIdx + 1} / {errorBankItems.length}
                 </span>
               </div>
 
               {activeErrItem.kind === 'mcq' ? (
                 <div className="space-y-4">
-                  <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50">
+                  <h2 className="text-base sm:text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                     <RichText text={activeErrItem.item.stem} />
                   </h2>
                   <div className="space-y-2">
@@ -744,7 +774,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                       const chosen = errSelected === opt.key;
                       const isCorrect = opt.key === activeErrItem.item.correctKey;
                       let cls =
-                        'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50';
+                        'border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:hover:bg-[#1F2937]';
                       if (errSelected !== null) {
                         if (isCorrect)
                           cls =
@@ -772,9 +802,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   </div>
                   {errSelected !== null && (
                     <div className="space-y-3">
-                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm dark:border-slate-800 dark:bg-slate-900/60">
+                      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-sm dark:border-[#1F2937] dark:bg-[#0D1117]/70">
                         <RichText text={activeErrItem.item.explanation} />
-                        <div className="legal-mono text-xs text-slate-500 mt-1">
+                        <div className="legal-mono text-xs text-[#64748B] mt-1">
                           Sustento: {activeErrItem.item.sourceRef}
                         </div>
                       </div>
@@ -788,7 +818,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                             errorBankItems.length <= 1 ? 0 : (i + 1) % errorBankItems.length
                           );
                         }}
-                        className="min-h-[44px] rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-semibold text-white dark:bg-[#60A5FA] dark:text-slate-950"
+                        className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold ${defaultTheme.solidButton}`}
                       >
                         Registrar intento y continuar
                       </button>
@@ -797,18 +827,18 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-50">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A] dark:text-[#F1F5F9]">
                     <ShieldAlert className="h-4 w-4 text-[#DC2626]" />
                     {activeErrItem.item.title}
                   </div>
-                  <p className="rounded-lg bg-slate-50 p-4 text-sm dark:bg-slate-900/60">
+                  <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm dark:border-[#1F2937] dark:bg-[#0D1117]/70">
                     <RichText text={activeErrItem.item.situation} />
                   </p>
                   {!errTrapRevealed ? (
                     <button
                       type="button"
                       onClick={() => setErrTrapRevealed(true)}
-                      className="min-h-[44px] rounded-lg bg-[#1E3A8A] px-4 py-2 text-sm font-semibold text-white dark:bg-[#60A5FA] dark:text-slate-950"
+                      className={`min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold ${defaultTheme.solidButton}`}
                     >
                       Revelar análisis
                     </button>
@@ -852,7 +882,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                             );
                             setErrTrapRevealed(false);
                           }}
-                          className="min-h-[44px] rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white"
+                          className="min-h-[44px] rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
                         >
                           La detecté bien (+1 racha)
                         </button>

@@ -16,6 +16,7 @@ import type {
   StudyProgressState,
 } from '../../types/study';
 import { getEffectiveSrsStatus } from '../../utils/srs';
+import { getCourseTheme } from '../../utils/courseTheme';
 
 interface DashboardViewProps {
   registry: CourseRegistryEntry[];
@@ -29,13 +30,13 @@ function ProgressBar({
   current,
   total,
   pctOverride,
-  tone = 'navy',
+  barColorClass,
 }: {
   label: string;
   current: number;
   total: number;
   pctOverride?: number;
-  tone?: 'navy' | 'green' | 'amber';
+  barColorClass: string;
 }) {
   const pct =
     pctOverride !== undefined
@@ -43,24 +44,18 @@ function ProgressBar({
       : total > 0
       ? Math.round((current / total) * 100)
       : 0;
-  const barColor =
-    tone === 'green'
-      ? 'bg-[#059669] dark:bg-emerald-500'
-      : tone === 'amber'
-      ? 'bg-[#D97706] dark:bg-amber-500'
-      : 'bg-[#1E3A8A] dark:bg-[#60A5FA]';
 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-slate-600 dark:text-slate-400">{label}</span>
-        <span className="legal-mono font-medium text-slate-800 dark:text-slate-200">
+        <span className="text-[#475569] dark:text-[#94A3B8]">{label}</span>
+        <span className="legal-mono font-medium text-[#0F172A] dark:text-[#E2E8F0]">
           {pctOverride !== undefined ? `${pct}%` : `${current}/${total}`}
         </span>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-[#0D1117] overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all ${barColor}`}
+          className={`h-full rounded-full transition-all ${barColorClass}`}
           style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
         />
       </div>
@@ -114,18 +109,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       {/* Cabecera editorial y acciones rápidas */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#111827]">
+      <section className="exec-card p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="legal-mono text-xs font-medium uppercase tracking-wider text-[#1E3A8A] dark:text-[#60A5FA]">
-              ESSEG – APECOSE · Preparación Examen SBS
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
+              ESSEG · APECOSE · Preparación Examen SBS
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
               Dashboard de Dominio
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
               Estudia el 100% del compendio oficial PAGRYS bajo fuente estricta: guías activas,
               40 casos trampa, 80 flashcards con repetición espaciada y simulador de opción múltiple.
             </p>
@@ -141,7 +136,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     : { view: 'guide', courseId: 'c1', moduleId: 'c1-m1' }
                 )
               }
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#172554] dark:bg-[#60A5FA] dark:text-slate-950 dark:hover:bg-blue-400 transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#2563EB] transition-colors"
             >
               <Play className="h-4 w-4" />
               {hasResumeLocation ? 'Continuar donde lo dejé' : 'Iniciar Curso 1'}
@@ -155,7 +150,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
                 errorCount > 0
                   ? 'border-red-300 bg-red-50 text-[#DC2626] hover:bg-red-100 dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:bg-slate-100 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
               }`}
             >
               <AlertCircle className="h-4 w-4" />
@@ -165,16 +160,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* 4 Tarjetas de Curso */}
+      {/* 4 Tarjetas de Curso con acento por curso */}
       <section aria-labelledby="courses-heading" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2
             id="courses-heading"
-            className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
           >
             Los 4 Cursos Base PAGRYS
           </h2>
-          <span className="legal-mono text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
             100% Fuente Estricta
           </span>
         </div>
@@ -183,34 +178,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {registry.map((entry) => {
             const { meta } = entry;
             const m = getCourseMetrics(meta.id, meta.stats);
+            const cTheme = getCourseTheme(meta.id);
             return (
               <article
                 key={meta.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-slate-700"
+                className={`exec-card ${cTheme.cardTopBorder} flex flex-col justify-between p-5 transition-colors hover:border-slate-300 dark:hover:border-[#30363D]`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="legal-mono rounded bg-[#1E3A8A]/10 px-2 py-0.5 text-xs font-semibold text-[#1E3A8A] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${cTheme.pill}`}
+                        >
                           {meta.code}
                         </span>
-                        {!m.isIngested && (
-                          <span className="legal-mono rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-[#D97706] dark:bg-amber-950/50 dark:text-amber-300">
-                            Carga en Fase 2
-                          </span>
-                        )}
                       </div>
-                      <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-50">
+                      <h3 className="mt-2 text-base font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
                         {meta.title}
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                         {meta.instructor} · {meta.editionOrDate}
                       </p>
                     </div>
                   </div>
 
-                  <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  <p className="mt-3 text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                     {meta.focus}
                   </p>
 
@@ -219,19 +212,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       label="Módulos estudiados"
                       current={m.modulesDone}
                       total={m.modulesTotal}
-                      tone="navy"
+                      barColorClass={cTheme.progressBar}
                     />
                     <ProgressBar
                       label="Flashcards dominadas"
                       current={m.flashcardsMastered}
                       total={m.flashcardsTotal}
-                      tone="green"
+                      barColorClass="bg-[#059669] dark:bg-emerald-500"
                     />
                     <ProgressBar
                       label="Casos trampa detectados"
                       current={m.trapsResolved}
                       total={m.trapsTotal}
-                      tone="amber"
+                      barColorClass="bg-[#D97706] dark:bg-amber-500"
                     />
                     <ProgressBar
                       label={
@@ -242,12 +235,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       current={m.accuracy}
                       total={100}
                       pctOverride={m.accuracy}
-                      tone="green"
+                      barColorClass="bg-[#059669] dark:bg-emerald-500"
                     />
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
+                <div className="mt-5 pt-4 border-t border-[#E2E8F0] dark:border-[#1F2937] flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -256,7 +249,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         courseId: meta.id,
                       })
                     }
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition-colors"
+                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${cTheme.solidButton}`}
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     Abrir Guía
@@ -264,14 +257,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate({ view: 'flashcards', courseId: meta.id })}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937] transition-colors"
                   >
                     Flashcards
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate({ view: 'traps', courseId: meta.id })}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937] transition-colors"
                   >
                     Trampas
                   </button>
@@ -284,7 +277,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         simulatorMode: 'practice',
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937] transition-colors"
                   >
                     Simulador
                   </button>
@@ -304,16 +297,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'radar', radarTab: 'matrix', courseId: 'all' })}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-[#1E3A8A]/40 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-[#60A5FA]/50 transition-colors"
+          className="exec-card text-left p-4 hover:border-[#2563EB]/50 dark:hover:border-[#60A5FA]/50 transition-colors"
         >
           <div className="flex items-center justify-between">
-            <Compass className="h-5 w-5 text-[#1E3A8A] dark:text-[#60A5FA]" />
+            <Compass className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA]" />
             <ArrowRight className="h-4 w-4 text-slate-400" />
           </div>
-          <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="mt-3 text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
             Radar Global y Matriz Maestra
           </h3>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             Filtra plazos (calendario vs. hábiles), cifras UIT y los 7 contrastes críticos
             inter-curso.
           </p>
@@ -322,16 +315,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'traps', courseId: 'all' })}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-[#DC2626]/40 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-red-500/50 transition-colors"
+          className="exec-card text-left p-4 hover:border-[#DC2626]/50 dark:hover:border-red-500/50 transition-colors"
         >
           <div className="flex items-center justify-between">
             <ShieldAlert className="h-5 w-5 text-[#DC2626] dark:text-red-400" />
             <ArrowRight className="h-4 w-4 text-slate-400" />
           </div>
-          <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="mt-3 text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
             Entrenador de Casos Trampa
           </h3>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             Modo mixto de situaciones reales de examen: analiza el error común antes de revelar la
             regla exacta.
           </p>
@@ -340,16 +333,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate({ view: 'simulator', courseId: 'all', simulatorMode: 'exam' })}
-          className="text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-[#059669]/40 dark:border-slate-800 dark:bg-[#111827] dark:hover:border-emerald-500/50 transition-colors"
+          className="exec-card text-left p-4 hover:border-[#059669]/50 dark:hover:border-emerald-500/50 transition-colors"
         >
           <div className="flex items-center justify-between">
             <Calculator className="h-5 w-5 text-[#059669] dark:text-emerald-400" />
             <ArrowRight className="h-4 w-4 text-slate-400" />
           </div>
-          <h3 className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h3 className="mt-3 text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
             Examen Cronometrado SBS
           </h3>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             Simulacro cronometrado con marcado para revisión y desglose final de aciertos por curso.
           </p>
         </button>

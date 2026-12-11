@@ -8,6 +8,7 @@ import type {
   SrsStatus,
   StudyTag,
 } from '../../types/study';
+import { getCourseTheme } from '../../utils/courseTheme';
 import { RichText } from '../../components/RichText';
 import { formatIntervalLabel, getEffectiveSrsStatus } from '../../utils/srs';
 
@@ -76,6 +77,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const currentCard = filteredCards[safeIndex];
   const currentRecord = currentCard ? progress[currentCard.id] : undefined;
   const currentStatus = currentCard ? getEffectiveSrsStatus(currentRecord) : 'new';
+  const currentCardTheme = getCourseTheme(currentCard?.courseId);
+  const activeScopeTheme = getCourseTheme(courseScope === 'all' ? undefined : courseScope);
 
   const handleRate = (rating: SrsRating) => {
     if (!currentCard) return;
@@ -129,40 +132,47 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   }, [allCards, courseScope, progress]);
 
   return (
-    <div className="space-y-6 editorial-measure">
-      <header className="space-y-1.5">
-        <p className="legal-mono text-xs font-semibold uppercase tracking-wider text-[#1E3A8A] dark:text-[#60A5FA]">
+    <div className="space-y-5 editorial-measure">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
           Repetición Espaciada SM-2 / Leitner
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
           Flashcards Oficiales
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Tarjetas literales del compendio. Usa <kbd className="legal-mono rounded border border-slate-300 px-1.5 py-0.5 text-xs dark:border-slate-700">Espacio</kbd> para voltear y{' '}
-          <kbd className="legal-mono rounded border border-slate-300 px-1.5 py-0.5 text-xs dark:border-slate-700">1–4</kbd> para calificar retención.
+        <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+          Tarjetas literales del compendio. Usa{' '}
+          <kbd className="legal-mono rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 text-xs dark:border-[#30363D] dark:bg-[#161B22]">
+            Espacio
+          </kbd>{' '}
+          para voltear y{' '}
+          <kbd className="legal-mono rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 text-xs dark:border-[#30363D] dark:bg-[#161B22]">
+            1–4
+          </kbd>{' '}
+          para calificar retención.
         </p>
       </header>
 
       {/* Resumen de estados */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111827]">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="exec-card p-3.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
             Nuevas
           </div>
-          <div className="legal-mono text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+          <div className="legal-mono text-xl font-bold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
             {counts.new}
           </div>
         </div>
-        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 dark:border-amber-900/60 dark:bg-amber-950/20">
-          <div className="text-[11px] uppercase tracking-wider text-[#D97706] dark:text-amber-400">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/25">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#D97706] dark:text-amber-400">
             Por repasar
           </div>
           <div className="legal-mono text-xl font-bold text-[#D97706] dark:text-amber-300 mt-0.5">
             {counts.review}
           </div>
         </div>
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
-          <div className="text-[11px] uppercase tracking-wider text-[#059669] dark:text-emerald-400">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#059669] dark:text-emerald-400">
             Dominadas
           </div>
           <div className="legal-mono text-xl font-bold text-[#059669] dark:text-emerald-300 mt-0.5">
@@ -171,32 +181,33 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         </div>
       </div>
 
-      {/* Filtros de curso, etiqueta y estado */}
+      {/* Filtros de curso, etiqueta y estado (UI-03 unificados) */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setCourseScope('all')}
-            className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium ${
+            className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs transition-colors ${
               courseScope === 'all'
-                ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
-                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+                ? getCourseTheme().filterActive
+                : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
             }`}
           >
             Todos ({allCards.length})
           </button>
           {registry.map((r) => {
             const cCount = allCards.filter((fc) => fc.courseId === r.meta.id).length;
+            const cTheme = getCourseTheme(r.meta.id);
             return (
               <button
                 key={r.meta.id}
                 type="button"
                 disabled={cCount === 0}
                 onClick={() => setCourseScope(r.meta.id)}
-                className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40 ${
+                className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs disabled:opacity-40 transition-colors ${
                   courseScope === r.meta.id
-                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
-                    : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+                    ? cTheme.filterActive
+                    : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
                 }`}
               >
                 {r.meta.code} ({cCount})
@@ -212,10 +223,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 key={tag}
                 type="button"
                 onClick={() => setTagFilter(tag)}
-                className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                   tagFilter === tag
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
-                    : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+                    ? activeScopeTheme.filterActive
+                    : 'border-[#E2E8F0] bg-white font-medium text-[#475569] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#94A3B8] dark:hover:bg-[#1F2937]'
                 }`}
               >
                 {tag === 'ALL' ? 'Todas las etiquetas' : tag}
@@ -229,10 +240,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 key={sf.value}
                 type="button"
                 onClick={() => setStatusFilter(sf.value)}
-                className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                   statusFilter === sf.value
-                    ? 'bg-[#1E3A8A]/10 text-[#1E3A8A] font-semibold dark:bg-[#60A5FA]/20 dark:text-[#60A5FA]'
-                    : 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                    ? activeScopeTheme.filterActive
+                    : 'border-transparent font-medium text-[#64748B] hover:bg-white hover:border-[#E2E8F0] dark:text-[#94A3B8] dark:hover:bg-[#161B22] dark:hover:border-[#30363D]'
                 }`}
               >
                 {sf.label}
@@ -244,32 +255,36 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
       {/* Tarjeta interactiva */}
       {!currentCard ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-400">
+        <div className="exec-card p-10 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
           No hay flashcards que coincidan con este filtro.
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-[#111827] min-h-[290px] flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+          <div
+            className={`exec-card ${currentCardTheme.cardTopBorder} p-5 sm:p-7 min-h-[290px] flex flex-col justify-between`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#1F2937]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="legal-mono rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                <span
+                  className={`rounded-md px-2 py-0.5 text-xs font-semibold ${currentCardTheme.pill}`}
+                >
                   {currentCard.courseId.toUpperCase()} · #{currentCard.number}
                 </span>
                 {currentCard.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded border border-slate-200 px-2 py-0.5 text-[11px] text-slate-600 dark:border-slate-700 dark:text-slate-400"
+                    className="rounded-md border border-[#E2E8F0] px-2 py-0.5 text-[11px] font-medium text-[#475569] dark:border-[#30363D] dark:text-[#94A3B8]"
                   >
                     {t}
                   </span>
                 ))}
                 <span
-                  className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                     currentStatus === 'mastered'
                       ? 'bg-emerald-100 text-[#059669] dark:bg-emerald-950/60 dark:text-emerald-300'
                       : currentStatus === 'review'
                       ? 'bg-amber-100 text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                      : 'bg-slate-100 text-[#475569] dark:bg-[#1F2937] dark:text-[#94A3B8]'
                   }`}
                 >
                   {currentStatus === 'mastered'
@@ -279,27 +294,27 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     : 'Nueva'}
                 </span>
               </div>
-              <span className="legal-mono text-xs text-slate-500 dark:text-slate-400">
+              <span className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                 {safeIndex + 1} / {filteredCards.length}
               </span>
             </div>
 
             <div className="py-6 space-y-5">
               <div>
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] mb-2">
                   Pregunta
                 </span>
-                <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-slate-50">
+                <h2 className="text-base sm:text-lg font-semibold leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
                   <RichText text={currentCard.question} />
                 </h2>
               </div>
 
               {flipped && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/70 dark:bg-emerald-950/25 space-y-2.5">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/75 p-4 dark:border-emerald-900/70 dark:bg-emerald-950/25 space-y-2.5">
                   <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#059669] dark:text-emerald-400">
                     Respuesta exacta
                   </span>
-                  <p className="text-sm sm:text-[15px] leading-relaxed text-slate-900 dark:text-slate-100">
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-[#0F172A] dark:text-[#F1F5F9]">
                     <RichText text={currentCard.answer} />
                   </p>
                   <div className="legal-mono pt-2 border-t border-emerald-200/70 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-300">
@@ -314,7 +329,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setFlipped(true)}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#172554] dark:bg-[#60A5FA] dark:text-slate-950 dark:hover:bg-blue-400 transition-colors"
+                  className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${currentCardTheme.solidButton}`}
                 >
                   <RotateCw className="h-4 w-4" />
                   Mostrar respuesta (Espacio)
@@ -340,7 +355,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRate(3)}
-                    className="min-h-[48px] rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-xs sm:text-sm font-semibold text-[#1E3A8A] hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-[#60A5FA]"
+                    className="min-h-[48px] rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs sm:text-sm font-semibold text-[#1D4ED8] hover:bg-blue-100 dark:border-[#2563EB]/50 dark:bg-[#2563EB]/20 dark:text-[#93C5FD]"
                   >
                     <span className="legal-mono block text-[10px] opacity-75">[3] Repaso</span>
                     Bien
@@ -366,7 +381,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 setIndex((i) => Math.max(0, i - 1));
                 setFlipped(false);
               }}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-40 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]"
             >
               <ChevronLeft className="h-4 w-4" /> Anterior
             </button>
@@ -377,7 +392,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 setIndex((i) => Math.min(filteredCards.length - 1, i + 1));
                 setFlipped(false);
               }}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-40 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]"
             >
               Siguiente <ChevronRight className="h-4 w-4" />
             </button>

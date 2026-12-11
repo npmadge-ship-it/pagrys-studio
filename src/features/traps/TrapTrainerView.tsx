@@ -12,6 +12,7 @@ import type {
   CourseRegistryEntry,
   TrapCaseRecord,
 } from '../../types/study';
+import { getCourseTheme } from '../../utils/courseTheme';
 import { RichText } from '../../components/RichText';
 
 interface TrapTrainerViewProps {
@@ -69,6 +70,8 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
   }, [courseScope, statusFilter, initialItemId, filteredTraps.length]);
 
   const currentTrap = filteredTraps[currentIdx];
+  const currentTrapTheme = getCourseTheme(currentTrap?.courseId);
+  const activeScopeTheme = getCourseTheme(courseScope === 'all' ? undefined : courseScope);
 
   const handleAssess = (detected: boolean) => {
     if (!currentTrap) return;
@@ -80,45 +83,46 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 editorial-measure">
-      <header className="space-y-1.5">
-        <p className="legal-mono text-xs font-semibold uppercase tracking-wider text-[#DC2626] dark:text-red-400">
+    <div className="space-y-5 editorial-measure">
+      <header className="space-y-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#DC2626] dark:text-red-400">
           Entrenamiento de Alta Discriminación
         </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
           Entrenador de Casos Trampa
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
           Analiza primero la situación real de examen y revela el análisis solo cuando tengas tu
           respuesta. Si caes en la trampa, el caso pasa automáticamente al Banco de Errores.
         </p>
       </header>
 
-      {/* Filtros */}
+      {/* Filtros unificados (UI-03) */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setCourseScope('all')}
-          className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium ${
+          className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs transition-colors ${
             courseScope === 'all'
-              ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
-              : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+              ? getCourseTheme().filterActive
+              : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
           }`}
         >
           Mixto ({allTraps.length})
         </button>
         {registry.map((r) => {
           const count = allTraps.filter((t) => t.courseId === r.meta.id).length;
+          const cTheme = getCourseTheme(r.meta.id);
           return (
             <button
               key={r.meta.id}
               type="button"
               disabled={count === 0}
               onClick={() => setCourseScope(r.meta.id)}
-              className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40 ${
+              className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs disabled:opacity-40 transition-colors ${
                 courseScope === r.meta.id
-                  ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#60A5FA] dark:bg-[#60A5FA] dark:text-slate-950'
-                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-300'
+                  ? cTheme.filterActive
+                  : 'border-[#E2E8F0] bg-white font-medium text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]'
               }`}
             >
               {r.meta.code} ({count})
@@ -139,10 +143,10 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
               key={val}
               type="button"
               onClick={() => setStatusFilter(val)}
-              className={`min-h-[36px] rounded-md px-2.5 py-1 text-xs font-medium ${
+              className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                 statusFilter === val
-                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                  ? activeScopeTheme.filterActive
+                  : 'border-transparent text-[#475569] font-medium hover:bg-white hover:border-[#E2E8F0] dark:text-[#94A3B8] dark:hover:bg-[#161B22] dark:hover:border-[#30363D]'
               }`}
             >
               {lbl}
@@ -152,19 +156,21 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
       </div>
 
       {!currentTrap ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-400">
+        <div className="exec-card p-8 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
           No hay casos trampa disponibles con los filtros seleccionados.
         </div>
       ) : (
-        <article className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-[#111827] space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+        <article className={`exec-card ${currentTrapTheme.cardTopBorder} p-5 sm:p-6 space-y-5`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3 dark:border-[#1F2937]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="legal-mono rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${currentTrapTheme.pill}`}
+              >
                 {currentTrap.courseId.toUpperCase()} · Caso #{currentTrap.number}
               </span>
               {trapProgress[currentTrap.id] && (
                 <span
-                  className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                     trapProgress[currentTrap.id].status === 'detected'
                       ? 'bg-emerald-100 text-[#059669] dark:bg-emerald-950/60 dark:text-emerald-300'
                       : 'bg-red-100 text-[#DC2626] dark:bg-red-950/60 dark:text-red-300'
@@ -176,20 +182,20 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
                 </span>
               )}
             </div>
-            <span className="legal-mono text-xs text-slate-500 dark:text-slate-400">
+            <span className="legal-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
               {currentIdx + 1} / {filteredTraps.length}
             </span>
           </div>
 
-          <div className="space-y-2">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+          <div className="space-y-2.5">
+            <h2 className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
               {currentTrap.title}
             </h2>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1F2937] dark:bg-[#0D1117]/70">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] mb-1.5">
                 Situación de examen
               </span>
-              <p className="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+              <p className="text-sm sm:text-[15px] leading-relaxed text-[#1E293B] dark:text-[#E2E8F0]">
                 <RichText text={currentTrap.situation} />
               </p>
             </div>
@@ -200,7 +206,7 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
               <button
                 type="button"
                 onClick={() => setRevealed(true)}
-                className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#172554] dark:bg-[#60A5FA] dark:text-slate-950 dark:hover:bg-blue-400 transition-colors"
+                className={`inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${currentTrapTheme.solidButton}`}
               >
                 <Eye className="h-4 w-4" />
                 Revelar análisis
@@ -228,7 +234,7 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
                 <p className="text-sm leading-relaxed text-emerald-950 dark:text-emerald-50">
                   <RichText text={currentTrap.correctAnswer} />
                 </p>
-                <div className="legal-mono text-xs text-emerald-800 dark:text-emerald-300 pt-1 border-t border-emerald-200/70 dark:border-emerald-800/60">
+                <div className="legal-mono text-xs text-emerald-800 dark:text-emerald-300 pt-1.5 border-t border-emerald-200/70 dark:border-emerald-800/60">
                   Sustento: {currentTrap.sourceRef}
                 </div>
               </div>
@@ -256,7 +262,7 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
           )}
 
           {/* Paginación directa */}
-          <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0] dark:border-[#1F2937]">
             <button
               type="button"
               disabled={currentIdx === 0}
@@ -264,7 +270,7 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
                 setCurrentIdx((i) => Math.max(0, i - 1));
                 setRevealed(false);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-40 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]"
             >
               <ChevronLeft className="h-4 w-4" /> Anterior
             </button>
@@ -275,7 +281,7 @@ export const TrapTrainerView: React.FC<TrapTrainerViewProps> = ({
                 setCurrentIdx((i) => Math.min(filteredTraps.length - 1, i + 1));
                 setRevealed(false);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#334155] hover:bg-slate-50 disabled:opacity-40 dark:border-[#30363D] dark:bg-[#0D1117]/60 dark:text-[#CBD5E1] dark:hover:bg-[#1F2937]"
             >
               Siguiente <ChevronRight className="h-4 w-4" />
             </button>

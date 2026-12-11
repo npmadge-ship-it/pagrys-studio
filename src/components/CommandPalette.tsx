@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { NavigationTarget, SearchIndexItem } from '../types/study';
 import { filterSearchIndex } from '../utils/search';
+import { getCourseTheme } from '../utils/courseTheme';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -96,17 +97,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 backdrop-blur-[1px] p-3 sm:p-6 pt-12 sm:pt-20"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 backdrop-blur-[1px] p-3 sm:p-6 pt-12 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label="Buscador global PAGRYS Studio"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#111827]"
+        className="w-full max-w-2xl overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-2xl dark:border-[#30363D] dark:bg-[#161B22]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+        <div className="flex items-center gap-3 border-b border-[#E2E8F0] px-4 py-3 dark:border-[#1F2937]">
           <Search className="h-4 w-4 text-slate-400 shrink-0" />
           <input
             ref={inputRef}
@@ -114,32 +115,32 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Buscar módulos, normas, plazos, siglas, seguros obligatorios"
-            className="flex-1 bg-transparent text-sm text-slate-900 focus:outline-none dark:text-slate-100"
+            className="flex-1 bg-transparent text-sm text-[#0F172A] focus:outline-none dark:text-[#F1F5F9]"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar buscador"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-[#1F2937]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="border-b border-slate-100 bg-slate-50/70 px-4 py-1.5 text-[11px] text-slate-500 flex items-center justify-between dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-400">
+        <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-1.5 text-[11px] text-[#64748B] flex items-center justify-between dark:border-[#1F2937] dark:bg-[#0D1117]/70 dark:text-[#94A3B8]">
           <span>
             Busca por norma (ej. 29946, 808-2019), plazo (30 días), sigla, seguro o concepto
           </span>
           {loadingAllCourses ? (
-            <span className="legal-mono">Indexando cursos…</span>
+            <span>Indexando cursos…</span>
           ) : (
             <span className="legal-mono">{index.length} entradas</span>
           )}
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
+        <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100 dark:divide-[#1F2937]">
           {results.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="p-8 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
               No se encontraron coincidencias para &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -147,6 +148,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               const meta = KIND_META[item.kind];
               const Icon = meta.icon;
               const isSelected = idx === activeIdx;
+              const cTheme = getCourseTheme(item.courseId);
               return (
                 <button
                   key={item.id}
@@ -158,17 +160,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   }}
                   className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors ${
                     isSelected
-                      ? 'bg-[#1E3A8A]/8 dark:bg-[#60A5FA]/10'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      ? 'bg-[#EFF6FF]/75 dark:bg-[#1F2937]/80'
+                      : 'hover:bg-slate-50 dark:hover:bg-[#1F2937]/40'
                   }`}
                 >
-                  <Icon className="h-4 w-4 mt-0.5 shrink-0 text-[#1E3A8A] dark:text-[#60A5FA]" />
+                  <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${cTheme.accentText}`} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="legal-mono rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${cTheme.chip}`}
+                      >
                         {COURSE_BADGE[item.courseId] ?? item.courseId.toUpperCase()}
                       </span>
-                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
                         {meta.label}
                       </span>
                       {item.sourceRef && (
@@ -177,10 +181,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="text-sm font-medium text-slate-900 dark:text-slate-100 line-clamp-1 mt-0.5">
+                    <div className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1 mt-0.5">
                       {item.title}
                     </div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mt-0.5">
+                    <div className="text-xs text-[#475569] dark:text-[#94A3B8] line-clamp-1 mt-0.5">
                       {item.subtitle}
                     </div>
                   </div>
@@ -190,13 +194,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        <div className="hidden sm:flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
-          <div className="flex items-center gap-3 legal-mono">
-            <span>↑↓ navegar</span>
-            <span>↵ abrir</span>
-            <span>ESC cerrar</span>
+        <div className="hidden sm:flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-[11px] text-[#64748B] dark:border-[#1F2937] dark:bg-[#0D1117]/70 dark:text-[#94A3B8]">
+          <div className="flex items-center gap-3">
+            <span>
+              <kbd className="legal-mono font-medium">↑↓</kbd> navegar
+            </span>
+            <span>
+              <kbd className="legal-mono font-medium">↵</kbd> abrir
+            </span>
+            <span>
+              <kbd className="legal-mono font-medium">ESC</kbd> cerrar
+            </span>
           </div>
-          <span className="legal-mono">Cmd+K / Ctrl+K</span>
+          <span className="legal-mono">⌘K / Ctrl+K</span>
         </div>
       </div>
     </div>

@@ -30,8 +30,8 @@ export const RichText: React.FC<{ text: string; className?: string }> = ({
   text,
   className,
 }) => {
-  // Soporta **negrita** y `código`
-  const segments = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  // Soporta **negrita**, `código` y *cursiva*
+  const segments = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g);
   return (
     <span className={className}>
       {segments.map((seg, i) => {
@@ -49,10 +49,17 @@ export const RichText: React.FC<{ text: string; className?: string }> = ({
           return (
             <code
               key={`c-${i}`}
-              className="legal-mono break-all rounded bg-slate-100 px-1.5 py-0.5 text-[0.88em] text-[#1E3A8A] dark:bg-slate-800 dark:text-[#60A5FA]"
+              className="legal-mono break-all rounded bg-slate-100 px-1.5 py-0.5 text-[0.88em] text-[#1D4ED8] dark:bg-[#1F2937] dark:text-[#93C5FD]"
             >
               {seg.slice(1, -1)}
             </code>
+          );
+        }
+        if (seg.startsWith('*') && seg.endsWith('*') && seg.length > 2) {
+          return (
+            <em key={`i-${i}`} className="italic">
+              {renderMonoTokens(seg.slice(1, -1), `i-${i}`)}
+            </em>
           );
         }
         return <React.Fragment key={`p-${i}`}>{renderMonoTokens(seg, `p-${i}`)}</React.Fragment>;

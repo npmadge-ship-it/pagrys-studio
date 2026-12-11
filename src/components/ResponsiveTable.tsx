@@ -37,17 +37,17 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
   }, [rows, query]);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white overflow-hidden dark:border-slate-800 dark:bg-[#111827]">
+    <div className="exec-card overflow-hidden">
       {(title || sourceRef || searchable) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/70">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 dark:border-[#1F2937] dark:bg-[#0D1117]/70">
           <div className="min-w-0">
             {title && (
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 {title}
               </h4>
             )}
             {sourceRef && (
-              <p className="legal-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="legal-mono text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                 {sourceRef}
               </p>
             )}
@@ -60,7 +60,7 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Filtrar tabla"
-                className="w-full min-h-[38px] rounded-md border border-slate-200 bg-white pl-8 pr-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="w-full min-h-[38px] rounded-md border border-[#E2E8F0] bg-white pl-8 pr-2.5 py-1.5 text-xs text-[#0F172A] dark:border-[#30363D] dark:bg-[#161B22] dark:text-[#F1F5F9]"
               />
             </div>
           )}
@@ -71,19 +71,19 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
       <div className="hidden lg:block overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/40">
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]/80 dark:border-[#1F2937] dark:bg-[#0D1117]/50">
               {headers.map((h) => (
                 <th
                   key={h}
                   scope="col"
-                  className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
+                  className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
                 >
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <tbody className="divide-y divide-slate-100 dark:divide-[#1F2937]">
             {filteredRows.map(({ r, idx }) => {
               const isHighlighted = highlightRowIndexes.includes(idx);
               return (
@@ -91,8 +91,8 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
                   key={idx}
                   className={
                     isHighlighted
-                      ? 'bg-amber-50/60 dark:bg-amber-950/20'
-                      : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/30'
+                      ? 'bg-amber-50/70 dark:bg-amber-950/20'
+                      : 'hover:bg-slate-50/70 dark:hover:bg-[#1F2937]/40'
                   }
                 >
                   {r.map((cell, cIdx) => (
@@ -100,8 +100,8 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
                       key={cIdx}
                       className={`px-4 py-3 align-top leading-relaxed ${
                         cIdx === 0
-                          ? 'font-medium text-slate-900 dark:text-slate-100'
-                          : 'text-slate-700 dark:text-slate-300'
+                          ? 'font-medium text-[#0F172A] dark:text-[#F1F5F9]'
+                          : 'text-[#334155] dark:text-[#CBD5E1]'
                       }`}
                     >
                       <RichText text={cell} />
@@ -115,26 +115,26 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
       </div>
 
       {/* Vista iPad / Móvil: tarjetas limpias */}
-      <div className="lg:hidden divide-y divide-slate-200 dark:divide-slate-800">
+      <div className="lg:hidden divide-y divide-[#E2E8F0] dark:divide-[#1F2937]">
         {filteredRows.map(({ r, idx }) => {
           const isHighlighted = highlightRowIndexes.includes(idx);
           return (
             <div
               key={idx}
               className={`p-4 space-y-2 ${
-                isHighlighted ? 'bg-amber-50/60 dark:bg-amber-950/20' : ''
+                isHighlighted ? 'bg-amber-50/70 dark:bg-amber-950/20' : ''
               }`}
             >
-              <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
                 <RichText text={r[0] ?? ''} />
               </div>
               <dl className="space-y-1.5 text-xs">
                 {r.slice(1).map((cell, cIdx) => (
                   <div key={cIdx} className="grid grid-cols-1 gap-0.5">
-                    <dt className="font-semibold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
+                    <dt className="font-semibold uppercase tracking-wider text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                       {headers[cIdx + 1] ?? ''}
                     </dt>
-                    <dd className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <dd className="text-[#334155] dark:text-[#CBD5E1] leading-relaxed">
                       <RichText text={cell} />
                     </dd>
                   </div>
@@ -146,7 +146,7 @@ export const ResponsiveTable: React.FC<ResponsiveTableProps> = ({
       </div>
 
       {note && (
-        <div className="border-t border-slate-200 bg-slate-50/60 px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-[#475569] dark:border-[#1F2937] dark:bg-[#0D1117]/50 dark:text-[#94A3B8]">
           <RichText text={note} />
         </div>
       )}

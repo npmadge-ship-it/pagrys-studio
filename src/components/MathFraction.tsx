@@ -24,15 +24,15 @@ export const MathFraction: React.FC<MathFractionProps> = ({
   sourceRef,
 }) => {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1F2937] dark:bg-[#0D1117]/70">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         {label && (
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#1E3A8A] dark:text-[#60A5FA]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
             {label}
           </span>
         )}
         {sourceRef && (
-          <span className="legal-mono text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="legal-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
             {sourceRef}
           </span>
         )}
@@ -40,7 +40,7 @@ export const MathFraction: React.FC<MathFractionProps> = ({
 
       <div className="overflow-x-auto py-1">
         <div
-          className="legal-mono inline-flex flex-wrap items-center gap-3 text-sm sm:text-base text-slate-900 dark:text-slate-100"
+          className="legal-mono inline-flex flex-wrap items-center gap-3 text-sm sm:text-base text-[#0F172A] dark:text-[#F1F5F9]"
           role="math"
           aria-label={`${lhs ? `${lhs} = ` : ''}(${numerator}) dividido entre (${denominator})${result ? ` = ${result}` : ''}`}
         >
@@ -67,7 +67,7 @@ export const MathFraction: React.FC<MathFractionProps> = ({
           {result && (
             <>
               <span className="text-slate-400 dark:text-slate-500">=</span>
-              <span className="rounded bg-[#1E3A8A]/10 px-2 py-0.5 font-semibold text-[#1E3A8A] dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]">
+              <span className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 font-semibold text-[#1D4ED8] dark:border-[#2563EB]/40 dark:bg-[#2563EB]/20 dark:text-[#93C5FD]">
                 {result}
               </span>
             </>
@@ -76,7 +76,7 @@ export const MathFraction: React.FC<MathFractionProps> = ({
       </div>
 
       {note && (
-        <p className="mt-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-2.5 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
           {note}
         </p>
       )}
