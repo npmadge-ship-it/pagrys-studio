@@ -1,0 +1,197 @@
+{
+  "source_docx": "/home/antigravity/upload/2d663e6f-f455-4645-b8f6-eaf7bc8deb0c/PAGRYS_APESEG_Contenido_Completo_Antigravity.docx",
+  "total_paragraphs": 2656,
+  "total_chars": 271471,
+  "full_sha256": "589301870a4f5bff76f68e7e5ce30830a7cf2e43489f62989ea12aee5923e8fe",
+  "files": [
+    {
+      "file": "00_header.md",
+      "lines": 40,
+      "non_empty_lines": 33,
+      "chars": 2548,
+      "sha256": "0b6b966f71e8a5fb",
+      "h2_count": 2,
+      "h2_blocks": [
+        {
+          "line": 21,
+          "heading": "## ESTRUCTURA UNIFORME DE CADA CURSO (6 BLOQUES)"
+        },
+        {
+          "line": 31,
+          "heading": "## REGLA DE FIDELIDAD PARA LA WEB INTERACTIVA"
+        }
+      ],
+      "h3_count": 0,
+      "latex_occurrences": [],
+      "no_consta_count": 1,
+      "docx_line_start": 1,
+      "docx_line_end": 40
+    },
+    {
+      "file": "01_intro.md",
+      "lines": 593,
+      "non_empty_lines": 512,
+      "chars": 62853,
+      "sha256": "a0c524acf46eb4dc",
+      "h2_count": 6,
+      "h2_blocks": [
+        {
+          "line": 6,
+          "heading": "## 1. MAPA DEL TEMARIO (MÓDULOS Y TEMAS)"
+        },
+        {
+          "line": 41,
+          "heading": "## 2. DESARROLLO COMPLETO POR MÓDULO"
+        },
+        {
+          "line": 351,
+          "heading": "## 3. FÓRMULAS, CIFRAS Y DATOS CLAVE PARA MEMORIZAR"
+        },
+        {
+          "line": 390,
+          "heading": "## 4. TABLAS COMPARATIVAS Y CONCEPTOS CONFUNDIBLES"
+        },
+        {
+          "line": 447,
+          "heading": "## 5. CASOS TRAMPA (EXAMEN)"
+        },
+        {
+          "line": 501,
+          "heading": "## 6. BANCO DE FLASHCARDS Y PREGUNTAS DE PRÁCTICA (BASE PARA QUIZ INTERACTIVO)"
+        }
+      ],
+      "h3_count": 14,
+      "latex_occurrences": [
+        {
+          "line": 273,
+          "content": "$$\\text{Probabilidad} = \\frac{\\text{Cantidad de casos desfavorables}}{\\text{Cantidad de casos posibles}}$$"
+        },
+        {
+          "line": 277,
+          "content": "$$Fr = \\frac{12,012}{24,000} = 50.05\\%$$"
+        }
+      ],
+      "no_consta_count": 0,
+      "docx_line_start": 41,
+      "docx_line_end": 633
+    },
+    {
+      "file": "02_marco.md",
+      "lines": 749,
+      "non_empty_lines": 608,
+      "chars": 73615,
+      "sha256": "211bbc86c1b28369",
+      "h2_count": 6,
+      "h2_blocks": [
+        {
+          "line": 14,
+          "heading": "## 1. MAPA DEL TEMARIO (MÓDULOS Y TEMAS)"
+        },
+        {
+          "line": 71,
+          "heading": "## 2. DESARROLLO COMPLETO POR MÓDULO"
+        },
+        {
+          "line": 504,
+          "heading": "## 3. TABLA MAESTRA DE PLAZOS, CIFRAS, NORMAS Y ENTIDADES"
+        },
+        {
+          "line": 573,
+          "heading": "## 4. TABLAS COMPARATIVAS Y CONCEPTOS CONFUNDIBLES"
+        },
+        {
+          "line": 623,
+          "heading": "## 5. CASOS TRAMPA (EXAMEN)"
+        },
+        {
+          "line": 667,
+          "heading": "## 6. BANCO DE FLASHCARDS Y PREGUNTAS DE PRÁCTICA (BASE PARA QUIZ INTERACTIVO)"
+        }
+      ],
+      "h3_count": 17,
+      "latex_occurrences": [],
+      "no_consta_count": 0,
+      "docx_line_start": 634,
+      "docx_line_end": 1382
+    },
+    {
+      "file": "03_micro.md",
+      "lines": 636,
+      "non_empty_lines": 533,
+      "chars": 69197,
+      "sha256": "16f72706a03f9c37",
+      "h2_count": 6,
+      "h2_blocks": [
+        {
+          "line": 7,
+          "heading": "## 1. MAPA DEL TEMARIO (MÓDULOS Y TEMAS)"
+        },
+        {
+          "line": 41,
+          "heading": "## 2. DESARROLLO COMPLETO POR MÓDULO"
+        },
+        {
+          "line": 379,
+          "heading": "## 3. TABLA MAESTRA DE PLAZOS, CIFRAS, LÍMITES Y NORMAS"
+        },
+        {
+          "line": 432,
+          "heading": "## 4. TABLAS COMPARATIVAS Y CONCEPTOS CONFUNDIBLES"
+        },
+        {
+          "line": 490,
+          "heading": "## 5. CASOS TRAMPA (EXAMEN)"
+        },
+        {
+          "line": 534,
+          "heading": "## 6. BANCO DE FLASHCARDS Y PREGUNTAS DE PRÁCTICA (BASE PARA QUIZ INTERACTIVO)"
+        }
+      ],
+      "h3_count": 10,
+      "latex_occurrences": [],
+      "no_consta_count": 0,
+      "docx_line_start": 1383,
+      "docx_line_end": 2018
+    },
+    {
+      "file": "04_obligatorios.md",
+      "lines": 638,
+      "non_empty_lines": 535,
+      "chars": 63253,
+      "sha256": "f06ed74cb1bb8b0a",
+      "h2_count": 6,
+      "h2_blocks": [
+        {
+          "line": 7,
+          "heading": "## 1. MAPA DEL TEMARIO (MÓDULOS Y TEMAS)"
+        },
+        {
+          "line": 64,
+          "heading": "## 2. DESARROLLO COMPLETO POR SEGURO OBLIGATORIO / MÓDULO"
+        },
+        {
+          "line": 407,
+          "heading": "## 3. TABLA MAESTRA DE COBERTURAS, UIT, PLAZOS Y NORMAS"
+        },
+        {
+          "line": 443,
+          "heading": "## 4. TABLAS COMPARATIVAS Y CONCEPTOS CONFUNDIBLES"
+        },
+        {
+          "line": 493,
+          "heading": "## 5. CASOS TRAMPA (EXAMEN)"
+        },
+        {
+          "line": 537,
+          "heading": "## 6. BANCO DE FLASHCARDS Y PREGUNTAS DE PRÁCTICA (BASE PARA QUIZ INTERACTIVO)"
+        }
+      ],
+      "h3_count": 13,
+      "latex_occurrences": [],
+      "no_consta_count": 36,
+      "docx_line_start": 2019,
+      "docx_line_end": 2656
+    }
+  ],
+  "lossless_verified": true
+}
