@@ -1914,6 +1914,145 @@ export const COURSE_4_OBLIGATORIOS: CourseData = {
       sourceRef: 'MAPFRE Economics 2024 · PPT Lám. 18',
       tags: ['Cifras/UIT'],
     },
+    {
+      id: 'c4-q-21',
+      courseId: 'c4',
+      moduleId: 'c4-m1',
+      stem: 'Los seguros obligatorios (numeral 31 del artículo 2 del Reglamento de Gestión de Conducta de Mercado, Res. SBS N° 4143-2019). Marque la respuesta correcta:',
+      options: [
+        {
+          key: 'A',
+          text: 'Son aquellos cuya contratación y condiciones de cobertura son exigidas por las entidades bancarias.',
+        },
+        {
+          key: 'B',
+          text: 'Son aquellos cuya contratación y condiciones de cobertura son exigidas por las cajas y cooperativas.',
+        },
+        {
+          key: 'C',
+          text: 'Son aquellos cuya contratación y condiciones de cobertura son exigidas por la Constitución Política del Perú.',
+        },
+        {
+          key: 'D',
+          text: 'Son aquellos cuya contratación y condiciones de cobertura son exigidas por norma legal expresa.',
+        },
+      ],
+      correctKey: 'D',
+      explanation:
+        'Conforme al **numeral 31 del artículo 2 de la Res. SBS N° 4143-2019**, los seguros obligatorios son aquellos cuya contratación y condiciones de cobertura son exigidas por **norma legal expresa** (no por bancos ni contratos privados).',
+      distractorNotes: {
+        A: 'Los seguros exigidos por bancos (como Desgravamen o Hipotecario) son contractuales, no seguros obligatorios por ley.',
+        B: 'Las cajas y cooperativas no crean seguros obligatorios.',
+        C: 'Se exigen por norma legal expresa específica, no directamente por la Constitución.',
+        D: 'Correcta: redacción literal del examen ESSEG (P3 · Guía Pág. 1).',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Murga Tisoc) · Res. SBS 4143-2019 · Guía Pág. 1',
+      tags: ['Normativa'],
+    },
+    {
+      id: 'c4-q-22',
+      courseId: 'c4',
+      moduleId: 'c4-m2',
+      stem: 'Señale cuál(es) NO es/son Seguro(s) Obligatorio(s) según la lista proporcionada en la Guía del Estudiante:',
+      options: [
+        { key: 'A', text: 'FOLA.' },
+        { key: 'B', text: 'Desgravamen / Hipotecario.' },
+        { key: 'C', text: 'TREC.' },
+        { key: 'D', text: 'B y C NO son seguros obligatorios.' },
+      ],
+      correctKey: 'D',
+      explanation:
+        '**FOLA** (#05) y **SOED** (#15) sí están en la lista de los 29 seguros obligatorios; en cambio **Desgravamen**, **Hipotecario** y **TREC** no son seguros obligatorios por norma legal expresa.',
+      distractorNotes: {
+        A: 'FOLA (#05, Ley N° 28518) SÍ es obligatorio.',
+        B: 'Es verdadera pero incompleta porque TREC tampoco es obligatorio.',
+        C: 'Es verdadera pero incompleta porque Desgravamen / Hipotecario tampoco son obligatorios.',
+        D: 'Correcta: patrón de exclusión combinada del examen ESSEG (P2 y P10).',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Murga Tisoc) · Guía Págs. 1–7',
+      tags: ['Conceptos', 'Normativa'],
+    },
+    {
+      id: 'c4-q-23',
+      courseId: 'c4',
+      moduleId: 'c4-m2',
+      stem: 'El Seguro Complementario de Trabajo de Riesgo (SCTR) se puede contratar de la siguiente manera:',
+      options: [
+        {
+          key: 'A',
+          text: 'SCTR Pensiones con una Aseguradora o en la ONPE, mientras que SCTR Salud se puede comprar en una EPS o en el SIS.',
+        },
+        {
+          key: 'B',
+          text: 'SCTR Pensiones con una Aseguradora o en la ONP, mientras que SCTR Salud se puede comprar en una EPS o EsSalud.',
+        },
+        {
+          key: 'C',
+          text: 'SCTR Pensiones con una Aseguradora o en la ONP, mientras que SCTR Salud se puede comprar en una EPS o Clínica Privada.',
+        },
+        {
+          key: 'D',
+          text: 'SCTR Pensiones con una Reaseguradora o en la ONP, mientras que SCTR Salud se puede comprar en una EPS o EsSalud.',
+        },
+      ],
+      correctKey: 'B',
+      explanation:
+        '**SCTR Pensiones** se contrata con una **Aseguradora** o en la **ONP**, y **SCTR Salud** se contrata en una **EPS** o en **EsSalud**.',
+      distractorNotes: {
+        A: 'Confunde ONP con ONPE (electoral) y EsSalud con el SIS.',
+        B: 'Correcta: combinación exacta verificada en examen ESSEG (P9).',
+        C: 'Las clínicas privadas brindan prestaciones médicas, no venden pólizas SCTR Salud.',
+        D: 'Las reaseguradoras no comercializan SCTR directamente al empleador.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Murga Tisoc) · Examen ESSEG P9 · Guía Pág. 1–2',
+      tags: ['Normativa', 'Conceptos'],
+    },
+    {
+      id: 'c4-q-24',
+      courseId: 'c4',
+      moduleId: 'c4-m2',
+      stem: 'El Seguro del Sistema Privado de Pensiones o Previsional (#03). Marque la respuesta correcta:',
+      options: [
+        { key: 'A', text: 'Es un seguro que lo contrata directamente cada afiliado de una AFP.' },
+        { key: 'B', text: 'Es un seguro que lo contrata directamente cada AFP sin licitación.' },
+        { key: 'C', text: 'Es un seguro que lo contratan las AFP mediante una licitación (cada 2 años, máx. 2 tramos por compañía).' },
+        { key: 'D', text: 'Es un seguro de Accidentes Personales voluntario.' },
+      ],
+      correctKey: 'C',
+      explanation:
+        'El Seguro Previsional del SPP (#03) es contratado por las **AFP mediante una licitación** realizada cada **2 años**, con un máximo de **2 tramos por compañía**.',
+      distractorNotes: {
+        A: 'No lo contrata individualmente el afiliado.',
+        B: 'No es contratación directa libre por cada AFP; se adjudica por licitación.',
+        C: 'Correcta: examen ESSEG P6 + Guía Págs. 2–3.',
+        D: 'Cubre pensiones de invalidez, sobrevivencia y sepelio del SPP, no es AP voluntario.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Murga Tisoc) · Examen ESSEG P6 · Guía Págs. 2–3',
+      tags: ['Normativa', 'Plazos'],
+    },
+    {
+      id: 'c4-q-25',
+      courseId: 'c4',
+      moduleId: 'c4-m2',
+      stem: 'Son seguros obligatorios en materia laboral (Grupo A de la Guía del Estudiante). Marque la respuesta correcta:',
+      options: [
+        { key: 'A', text: 'SCTR Pensiones y Vida Ley Trabajadores.' },
+        { key: 'B', text: 'El FOLA (Seguro de Formación Laboral).' },
+        { key: 'C', text: 'El Seguro Previsional del SPP (y Estiba/Desestiba).' },
+        { key: 'D', text: 'Todas las anteriores.' },
+      ],
+      correctKey: 'D',
+      explanation:
+        'El **Grupo A (Laborales)** comprende los 5 seguros obligatorios laborales: **#01 SCTR Pensiones**, **#02 Vida Ley Trabajadores**, **#03 Seguro Previsional SPP**, **#04 Accidentes personales de estiba y desestiba** y **#05 FOLA**.',
+      distractorNotes: {
+        A: 'Correcta pero parcial.',
+        B: 'Correcta pero parcial.',
+        C: 'Correcta pero parcial.',
+        D: 'Correcta: patrón "Todas las anteriores" del examen ESSEG (P7 · Guía Págs. 1–3).',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Murga Tisoc) · Examen ESSEG P7 · Guía Págs. 1–3',
+      tags: ['Conceptos', 'Normativa'],
+    },
   ],
 
   /* =======================================================================

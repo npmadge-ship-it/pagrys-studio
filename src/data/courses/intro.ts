@@ -2293,6 +2293,130 @@ export const COURSE_1_INTRO: CourseData = {
       sourceRef: 'Lámina 102',
       tags: ['Plazos', 'Cifras/UIT'],
     },
+    {
+      id: 'c1-q-21',
+      courseId: 'c1',
+      moduleId: 'c1-m4',
+      stem: 'Cuando ocurre un siniestro, la cantidad por la que el asegurado es su propio asegurador de sus riesgos, y en virtud de ello soportará con su patrimonio la parte de los daños que le corresponda (por lo general valor fijo), se denomina:',
+      options: [
+        { key: 'A', text: 'Deducible.' },
+        { key: 'B', text: 'Coaseguro.' },
+        { key: 'C', text: 'Franquicia.' },
+        { key: 'D', text: 'Prima neta.' },
+      ],
+      correctKey: 'A',
+      explanation:
+        'En el **Deducible**, el asegurado es su propio asegurador por la parte inicial del daño (por lo general un valor fijo) que soporta con su patrimonio. En cambio, el **Coaseguro** es una parte proporcional (porcentaje) de participación y la **Franquicia** es un umbral que debe superarse para activar el pago.',
+      distractorNotes: {
+        A: 'Correcta: definición literal del examen ESSEG–APECOSE (P6 · Lám. 99).',
+        B: 'El Coaseguro es una parte proporcional de los gastos del siniestro (P11).',
+        C: 'La Franquicia es el importe que ha de superarse para pagar la reclamación (trampa clásica de P6).',
+        D: 'La Prima neta es la contraprestación por la cobertura (valor declarado × tasa de riesgo).',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Lám. 99',
+      tags: ['Conceptos'],
+    },
+    {
+      id: 'c1-q-22',
+      courseId: 'c1',
+      moduleId: 'c1-m4',
+      stem: 'Defina el concepto de INFRASEGURO:',
+      options: [
+        {
+          key: 'A',
+          text: 'Situación que se origina cuando el valor que el asegurado o contratante atribuye al objeto garantizado en una póliza es inferior al que realmente tiene.',
+        },
+        {
+          key: 'B',
+          text: 'Situación que se origina cuando el valor que el asegurador atribuye al objeto garantizado en una póliza es inferior al que realmente tiene.',
+        },
+        {
+          key: 'C',
+          text: 'Situación que se origina cuando el valor que el suscriptor atribuye al objeto garantizado en una póliza es inferior al que realmente tiene.',
+        },
+        { key: 'D', text: 'Ninguna de las anteriores.' },
+      ],
+      correctKey: 'A',
+      explanation:
+        'El infraseguro se produce cuando el **asegurado o contratante** atribuye al bien asegurado un valor inferior a su valor real.',
+      distractorNotes: {
+        A: 'Correcta: sujeto exacto ("asegurado o contratante") según examen ESSEG (P14).',
+        B: 'Cambia el sujeto al asegurador; quien declara el valor del objeto es el asegurado o contratante.',
+        C: 'Cambia el sujeto al suscriptor.',
+        D: 'La alternativa A recoge exactamente la definición.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Módulo IV',
+      tags: ['Conceptos'],
+    },
+    {
+      id: 'c1-q-23',
+      courseId: 'c1',
+      moduleId: 'c1-m2',
+      stem: '¿Cuál de estos grupos de RAMOS TÉCNICOS pertenece íntegramente al grupo de Seguros de Personas (Riesgos Humanos)?',
+      options: [
+        { key: 'A', text: 'Asistencia Médica, Caución, Izaje y Accidentes Personales.' },
+        { key: 'B', text: 'Lucro Cesante, Sepelio, Viaje y Equipo Electrónico.' },
+        { key: 'C', text: 'Salud, SCTR, SOAT y FOLA.' },
+        { key: 'D', text: 'Incendio, RC, Transportes y Casco Marítimo.' },
+      ],
+      correctKey: 'C',
+      explanation:
+        '**Salud, SCTR, SOAT y FOLA** corresponden íntegramente al grupo de **Seguros de Personas (Riesgos Humanos)** en la clasificación de ramos técnicos del curso.',
+      distractorNotes: {
+        A: 'Contiene ramos patrimoniales/fianzas intrusos: Caución e Izaje.',
+        B: 'Contiene ramos patrimoniales intrusos: Lucro Cesante y Equipo Electrónico.',
+        C: 'Correcta: los 4 ramos pertenecen a Seguros de Personas (examen ESSEG P2).',
+        D: 'Todos pertenecen a Seguros Generales / Patrimoniales.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Módulo II',
+      tags: ['Conceptos'],
+    },
+    {
+      id: 'c1-q-24',
+      courseId: 'c1',
+      moduleId: 'c1-m3',
+      stem: '¿Cuál es la normativa que regula el marco jurídico (registro, supervisión y control) de los Intermediarios y Auxiliares de Seguros?',
+      options: [
+        { key: 'A', text: 'La Res. SBS N° 808-2019 (Registro).' },
+        { key: 'B', text: 'La Res. SBS N° 809-2019 (Supervisión y Control).' },
+        { key: 'C', text: 'La Ley 29783 (Seguridad y Salud en el Trabajo).' },
+        { key: 'D', text: 'A y B son correctas.' },
+      ],
+      correctKey: 'D',
+      explanation:
+        'El marco jurídico de Intermediarios y Auxiliares de Seguros se integra por **ambas** resoluciones emitidas el 27.02.2019 y publicadas el 07.03.2019: **Res. SBS N° 808-2019** (Registro) y **Res. SBS N° 809-2019** (Supervisión y Control).',
+      distractorNotes: {
+        A: 'Es correcta pero incompleta: solo cubre el Registro.',
+        B: 'Es correcta pero incompleta: solo cubre la Supervisión y Control.',
+        C: 'La Ley 29783 regula Seguridad y Salud en el Trabajo, no corredores/auxiliares SBS.',
+        D: 'Correcta: patrón combinado clásico del examen ESSEG (P7 · Láms. 78–82).',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Láms. 78–82',
+      tags: ['Normativa'],
+    },
+    {
+      id: 'c1-q-25',
+      courseId: 'c1',
+      moduleId: 'c1-m1',
+      stem: 'Complete el enunciado: "Dentro del esquema de la industria del seguro, un ______________ es un profesional calificado que determina la indemnización de los riesgos contratados en las pólizas, actúa bajo contrato mercantil de servicios profesionales revisado por la SBS y elabora un informe de liquidación para las partes":',
+      options: [
+        { key: 'A', text: 'Bróker de Seguros.' },
+        { key: 'B', text: 'Coasegurador.' },
+        { key: 'C', text: 'Ajustador de Seguros.' },
+        { key: 'D', text: 'Bróker de Reaseguros.' },
+      ],
+      correctKey: 'C',
+      explanation:
+        'El **Ajustador de Seguros** es el auxiliar independiente supervisado por la SBS que investiga el siniestro, determina la indemnización y emite el **informe de liquidación** para las partes.',
+      distractorNotes: {
+        A: 'El bróker asesora y representa al asegurado en la contratación y reclamo, no emite el informe de liquidación.',
+        B: 'El coasegurador comparte el riesgo junto con otras aseguradoras.',
+        C: 'Correcta: definición literal del examen ESSEG (P9 · Módulo I).',
+        D: 'El bróker de reaseguros intermedia entre aseguradoras y reaseguradoras.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Módulo I',
+      tags: ['Conceptos', 'Normativa'],
+    },
   ],
 
   /* =======================================================================

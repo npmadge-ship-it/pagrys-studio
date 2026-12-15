@@ -2370,6 +2370,153 @@ export const COURSE_5_LABORALES: CourseData = {
       sourceRef: 'Syllabus pág. 1',
       tags: ['Conceptos', 'Normativa'],
     },
+    {
+      id: 'c5-q-21',
+      courseId: 'c5',
+      moduleId: 'c5-m1',
+      stem: 'Defina cómo opera el pago del Seguro de Vida Ley cuando, tras liquidar a quienes figuraban en la declaración jurada, aparece posteriormente otro beneficiario con derecho (Arts. 14 y 15 D. Leg. 688):',
+      options: [
+        {
+          key: 'A',
+          text: 'La aseguradora entrega el monto sin más trámite y sin responsabilidad si aparecen después otros beneficiarios; quienes cobraron son responsables solidariamente por la alícuota del omitido.',
+        },
+        {
+          key: 'B',
+          text: 'La aseguradora entrega el monto con responsabilidad solidaria frente al omitido y debe pagar nuevamente el íntegro de la alícuota sin repetir contra quienes cobraron.',
+        },
+        {
+          key: 'C',
+          text: 'El empleador retiene el monto durante 1 año y responde solidariamente junto con la aseguradora aunque haya entregado la declaración jurada dentro de las 48 horas.',
+        },
+        { key: 'D', text: 'Ninguna de las anteriores.' },
+      ],
+      correctKey: 'A',
+      explanation:
+        'Regla textual de los **Arts. 14 y 15 del D. Leg. 688**: la aseguradora paga **sin más trámite y sin responsabilidad** según la declaración jurada (o testamento por escritura pública posterior), y los beneficiarios que cobraron son **responsables solidariamente entre sí** por la alícuota del omitido.',
+      distractorNotes: {
+        A: 'Correcta: definición exacta de los Arts. 14 y 15 (PPT Lám. 10).',
+        B: 'Cambia el sujeto responsable: la solidaridad recae sobre los beneficiarios que cobraron, no sobre la aseguradora.',
+        C: 'El empleador no retiene el beneficio; el plazo de 1 año corresponde al cobro residual del Art. 3.',
+        D: 'La alternativa A recoge exactamente la norma vigente.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Arts. 14–15 · PPT Lám. 10',
+      tags: ['Normativa', 'Conceptos'],
+    },
+    {
+      id: 'c5-q-22',
+      courseId: 'c5',
+      moduleId: 'c5-m1',
+      stem: 'Complete el enunciado conforme al Art. 3 del D. Leg. 688: "El ______________ tiene derecho a cobrar el capital asegurado en la póliza si, fallecido el trabajador y vencido el plazo de un (1) año de ocurrida dicha contingencia, ninguno de los beneficiarios señalados en el artículo 1 hubiera ejercido su derecho":',
+      options: [
+        { key: 'A', text: 'Ministerio de Trabajo y Promoción del Empleo (MTPE).' },
+        { key: 'B', text: 'Empleador.' },
+        { key: 'C', text: 'Corredor de Seguros intermediario.' },
+        { key: 'D', text: 'Fondo de Compensación Laboral de la SBS.' },
+      ],
+      correctKey: 'B',
+      explanation:
+        'El **Art. 3 del D. Leg. 688** establece expresamente al **empleador** como beneficiario de **3.er orden** transcurrido un (1) año sin que ninguno de los beneficiarios del Art. 1 ejerza su derecho (aplicando el Art. 16).',
+      distractorNotes: {
+        A: 'El MTPE administra el ROCSVL y formatos referenciales, no cobra el capital asegurado.',
+        B: 'Correcta: redacción textual del Art. 3 (PPT Láms. 7–8).',
+        C: 'El corredor no tiene derecho alguno sobre el capital asegurado.',
+        D: 'No existe un fondo de la SBS como beneficiario de 3.er orden en el Art. 3.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Art. 3 · PPT Láms. 7–8',
+      tags: ['Normativa', 'Plazos'],
+    },
+    {
+      id: 'c5-q-23',
+      courseId: 'c5',
+      moduleId: 'c5-m4',
+      stem: '¿Cuál es la normativa que establece la responsabilidad solidaria aplicable al Seguro de Vida Ley (contratación de póliza, pago de primas y pago directo del beneficio) en intermediación laboral y tercerización?',
+      options: [
+        { key: 'A', text: 'La Ley 27626 (empresas de servicios y cooperativas de trabajadores).' },
+        { key: 'B', text: 'La Ley 29245 (tercerización).' },
+        { key: 'C', text: 'La Ley 29946 (Ley del Contrato de Seguro).' },
+        { key: 'D', text: 'A y B son correctas.' },
+      ],
+      correctKey: 'D',
+      explanation:
+        'Según la presentación SUNAFIL citada en **PPT Lám. 29**, la responsabilidad solidaria tanto de la **Ley 27626** (intermediación laboral) como de la **Ley 29245** (tercerización) alcanza a contratar la póliza, pagar las primas y el pago directo ante incumplimiento.',
+      distractorNotes: {
+        A: 'Es correcta pero incompleta: falta la Ley 29245 (tercerización).',
+        B: 'Es correcta pero incompleta: falta la Ley 27626 (intermediación laboral).',
+        C: 'La Ley 29946 es la Ley del Contrato de Seguro general, no la norma de solidaridad laboral.',
+        D: 'Correcta: combina exactamente ambas leyes señaladas en PPT Lám. 29.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · SUNAFIL · PPT Lám. 29',
+      tags: ['Normativa'],
+    },
+    {
+      id: 'c5-q-24',
+      courseId: 'c5',
+      moduleId: 'c5-m3',
+      stem: '¿Cuál de los siguientes grupos contiene ÚNICAMENTE conceptos que NO se declaran en la remuneración asegurable del Seguro de Vida Ley (Art. 9 D. Leg. 688 y Arts. 19–20 TUO D. Leg. 650)?',
+      options: [
+        { key: 'A', text: 'Gratificaciones, asignación familiar, participaciones en utilidades y movilidad supeditada.' },
+        { key: 'B', text: 'Gratificaciones, participaciones en utilidades, compensación vacacional adicional y movilidad supeditada a la asistencia.' },
+        { key: 'C', text: 'Horas extras habituales, bono extraordinario por única vez, gratificaciones y condiciones de trabajo.' },
+        { key: 'D', text: 'Remuneración básica, gratificaciones, comisiones habituales y participaciones.' },
+      ],
+      correctKey: 'B',
+      explanation:
+        'Están excluidos por el **Art. 9** las **gratificaciones**, **participaciones en utilidades**, **compensación vacacional adicional** y otros conceptos no mensuales; además, por **Arts. 19–20 del TUO D. Leg. 650**, no son remuneración la **movilidad supeditada a la asistencia**, las condiciones de trabajo y los bonos extraordinarios por única vez.',
+      distractorNotes: {
+        A: 'Contiene un intruso asegurable: la asignación familiar SÍ entra (Caso Luis, Lám. 38).',
+        B: 'Correcta: los 4 conceptos están excluidos o son no remunerativos (PPT Lám. 21).',
+        C: 'Contiene un intruso asegurable: las horas extras habituales SÍ entran (Art. 9; Caso Luis).',
+        D: 'Contiene dos intrusos asegurables: remuneración básica y comisiones habituales.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · PPT Láms. 19–21 y 38',
+      tags: ['Conceptos', 'Normativa'],
+    },
+    {
+      id: 'c5-q-25',
+      courseId: 'c5',
+      moduleId: 'c5-m2',
+      stem: 'En el marco técnico y de información emitido por la SBS para el Seguro de Vida Ley (PPT Lám. 15), indique qué normas corresponden:',
+      options: [
+        { key: 'A', text: 'R. SBS 461-2006 (normas técnicas).' },
+        { key: 'B', text: 'R. SBS 3299-2022 (aspectos actuariales).' },
+        { key: 'C', text: 'Circular SBS 673-2023 (central de información).' },
+        { key: 'D', text: 'Todas las anteriores.' },
+      ],
+      correctKey: 'D',
+      explanation:
+        'La **PPT Lám. 15** enumera expresamente las tres normas de la SBS: **R. SBS 461-2006** (normas técnicas), **R. SBS 3299-2022** (aspectos actuariales) y **Circular SBS 673-2023** (central de información).',
+      distractorNotes: {
+        A: 'Es correcta pero parcial; faltan las normas actuariales y de central de información.',
+        B: 'Es correcta pero parcial; faltan la R. SBS 461-2006 y la Circular SBS 673-2023.',
+        C: 'Es correcta pero parcial; faltan la R. SBS 461-2006 y la R. SBS 3299-2022.',
+        D: 'Correcta: las tres normas SBS figuran juntas en PPT Lám. 15.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · PPT Lám. 15',
+      tags: ['Normativa'],
+    },
+    {
+      id: 'c5-q-26',
+      courseId: 'c5',
+      moduleId: 'c5-m1',
+      stem: 'Elija el concepto del D. Leg. 688 que corresponde a la siguiente definición: "Beneficio sustitutorio de 32 remuneraciones que se abona directamente al trabajador cuando un accidente le ocasiona alienación mental absoluta e incurable, descerebramiento, fractura incurable de columna vertebral o pérdida total de ambos ojos, ambas manos, ambos pies o una mano y un pie":',
+      options: [
+        { key: 'A', text: 'Invalidez parcial permanente por accidente.' },
+        { key: 'B', text: 'Invalidez total y permanente por accidente (Arts. 4, 5 y 12 c).' },
+        { key: 'C', text: 'Invalidez total y permanente por enfermedad común u oncológica.' },
+        { key: 'D', text: 'Suspensión perfecta de labores por descanso médico prolongado.' },
+      ],
+      correctKey: 'B',
+      explanation:
+        'Los **Arts. 4, 5 y 12 c) del D. Leg. 688** definen exactamente la **invalidez total y permanente por accidente** como beneficio sustitutorio de **32 remuneraciones** pagado directamente al trabajador (certificado por MINSA o Seguridad Social).',
+      distractorNotes: {
+        A: 'La invalidez parcial permanente NO está cubierta hoy (figura solo en el Proyecto de Ley 7389).',
+        B: 'Correcta: definición literal de los Arts. 4, 5 y 12 c) (PPT Lám. 11).',
+        C: 'La invalidez por enfermedad o cáncer NO está cubierta por Vida Ley (PPT Lám. 33).',
+        D: 'La invalidez temporal mantiene vigente la cobertura durante la suspensión (Art. 7), no paga capital.',
+      },
+      sourceRef: 'Estilo Examen ESSEG (Orbegozo) · Arts. 4, 5 y 12 c) · PPT Lám. 11',
+      tags: ['Conceptos', 'Normativa'],
+    },
   ],
 
   /* =========================================================================
