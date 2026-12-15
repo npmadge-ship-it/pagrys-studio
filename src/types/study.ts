@@ -8,8 +8,8 @@
  * estables (ej. "c1-fc-01", "c2-trap-05", "c4-seg-28"), nunca índices numéricos.
  */
 
-export type CoreCourseId = 'c1' | 'c2' | 'c3' | 'c4';
-/** Extensible a futuros cursos (c5, c6, ...) registrándolos en src/data/courses/index.ts */
+export type CoreCourseId = 'c1' | 'c2' | 'c3' | 'c4' | 'c5';
+/** Extensible a futuros cursos (c6, c7, ...) registrándolos en src/data/courses/index.ts */
 export type CourseId = CoreCourseId | (string & {});
 
 export type StudyTag = 'Plazos' | 'Cifras/UIT' | 'Normativa' | 'Conceptos';
@@ -76,7 +76,7 @@ export interface ChartDatum {
   note?: string;
 }
 
-export type CalculatorId = 'eps-latency' | 'broker-rc' | 'uit-2026';
+export type CalculatorId = 'eps-latency' | 'broker-rc' | 'uit-2026' | 'vida-ley';
 
 export type ContentBlock =
   | {

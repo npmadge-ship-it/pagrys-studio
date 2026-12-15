@@ -41,6 +41,7 @@ const COURSE_BADGE: Record<string, string> = {
   c2: 'C2',
   c3: 'C3',
   c4: 'C4',
+  c5: 'C5',
   cross: 'Inter',
 };
 

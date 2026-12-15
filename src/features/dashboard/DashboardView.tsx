@@ -72,6 +72,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const errorEntries = Object.values(state.errorBank);
   const errorCount = errorEntries.length;
   const hasResumeLocation = state.lastLocation && state.lastLocation.view !== 'dashboard';
+  const totalTraps = registry.reduce((acc, r) => acc + r.meta.stats.trapCases, 0);
+  const totalFlashcards = registry.reduce((acc, r) => acc + r.meta.stats.flashcards, 0);
 
   const getCourseMetrics = (courseId: CourseId, stats: CourseRegistryEntry['meta']['stats']) => {
     const prefix = `${courseId}-`;
@@ -121,8 +123,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               Dashboard de Dominio
             </h1>
             <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-              Estudia el 100% del compendio oficial PAGRYS bajo fuente estricta: guías activas,
-              40 casos trampa, 80 flashcards con repetición espaciada y simulador de opción múltiple.
+              Estudia el 100% del compendio oficial PAGRYS bajo fuente estricta: guías activas,{' '}
+              {totalTraps} casos trampa, {totalFlashcards} flashcards con repetición espaciada y
+              simulador de opción múltiple.
             </p>
           </div>
 
@@ -160,14 +163,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
-      {/* 4 Tarjetas de Curso con acento por curso */}
+      {/* Tarjetas de Curso con acento por curso */}
       <section aria-labelledby="courses-heading" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2
             id="courses-heading"
             className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]"
           >
-            Los 4 Cursos Base PAGRYS
+            Los {registry.length} Cursos PAGRYS
           </h2>
           <span className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
             100% Fuente Estricta
@@ -307,8 +310,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Radar Global y Matriz Maestra
           </h3>
           <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-            Filtra plazos (calendario vs. hábiles), cifras UIT y los 7 contrastes críticos
-            inter-curso.
+            Filtra plazos (calendario vs. hábiles), cifras UIT y los contrastes críticos
+            inter-curso con mini-calculadoras.
           </p>
         </button>
 

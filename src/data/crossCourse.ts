@@ -159,4 +159,26 @@ export const INTER_COURSE_CONTRASTS: InterCourseContrast[] = [
     examTakeaway:
       'Cita siempre la fuente exacta del año: 2.04% (SBS 2025, C1) vs. 2.0% (MAPFRE 2024, C4); siniestralidad 39.4% mercado total vs. 16.4% Microseguros; y en Curso 4 el caso moto a la fuga queda abierto (referencia normativa en C1 Lám. 76).',
   },
+  {
+    id: 'xc-08',
+    number: 8,
+    title: 'Pago de indemnización a menores de edad: Seguro de Vida Ley vs. Otros Seguros de Vida',
+    category: 'Normativa',
+    sides: [
+      {
+        courseId: 'c5',
+        label: 'Seguro de Vida Ley (Art. 14 D. Leg. 688)',
+        rule: 'La parte que corresponde a beneficiarios menores de edad se entrega **directamente al padre sobreviviente, tutor o apoderado**, quien la administra conforme a las normas del Código Civil. La Circular SBS 582-2000 **excluye expresamente al Vida Ley**.',
+        sourceRef: 'Curso 5 · PPT Láms. 10, 27 y 39',
+      },
+      {
+        courseId: 'c2',
+        label: 'Otros Seguros de Vida (Circular SBS 582-2000 + Arts. 451 y 452 CC)',
+        rule: 'Las aseguradoras pagan el beneficio de menores mediante **depósito en una institución de crédito a nombre del menor** (Art. 451 CC). Ese dinero **no puede ser retirado sino con autorización judicial** (Art. 452 CC).',
+        sourceRef: 'Curso 5 · PPT Lám. 27 (referencia Circular SBS 582-2000 y CC)',
+      },
+    ],
+    examTakeaway:
+      'En Vida Ley (Art. 14 D. Leg. 688) se paga al padre sobreviviente, tutor o apoderado (ej. Lucía vía Carmen y Mateo vía Julia); en los demás seguros de vida rige la Circular SBS 582-2000 con depósito a nombre del menor y retiro solo con autorización judicial.',
+  },
 ];

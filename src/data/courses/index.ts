@@ -128,6 +128,41 @@ export const COURSE_REGISTRY: CourseRegistryEntry[] = [
     },
     load: async () => (await import('./obligatorios')).COURSE_4_OBLIGATORIOS,
   },
+  {
+    meta: {
+      id: 'c5',
+      slug: 'seguros-laborales',
+      order: 5,
+      code: 'Curso 5',
+      title: 'Seguros Laborales: Vida Ley y SCTR',
+      shortTitle: 'Seguros Laborales',
+      program: 'PAGRYS (ESSEG – APECOSE)',
+      instructor: 'Esp. Daniel Orbegozo B.',
+      editionOrDate: 'Diciembre 2026',
+      focus:
+        'Seguro de Vida Ley (D. Leg. 688, D.U. 044-2019, D.S. 009-2020-TR, Ley 31149, D.S. 003-2025-TR): derecho desde día 1, prelación de beneficiarios, remuneración asegurable, liquidación, SUNAFIL y caso Transportes Sur Andino; más malla oficial del Syllabus SCTR.',
+      sources: [
+        '3123Syllabus Seguros Laborales VL-SCTR (1).pdf (2 págs.)',
+        'Seguro de Vida Ley: marco normativo, beneficios y casuística.pdf (43 láminas)',
+      ],
+      caseThread: {
+        title: 'Luis, chofer de Transportes Sur Andino S.A.C. (ficticia)',
+        protagonist: 'Luis (52 años, 9 años planilla) · Carmen · Julia · Pedro, Lucía, Mateo · Elena',
+        summary:
+          'Luis fallece el 14/10/2026 en accidente de tránsito durante su ruta. La empresa subdeclaró solo el sueldo básico (S/ 2,800 vs. S/ 3,363 reales), la declaración jurada de 2014 omite a Mateo (8 años) y fue entregada 5 días después del deceso.',
+        sourceRef: 'PPT Láms. 4, 34–39',
+      },
+      stats: {
+        modules: 5,
+        tables: 5,
+        trapCases: 10,
+        flashcards: 20,
+        mcqQuestions: 20,
+        errata: 3,
+      },
+    },
+    load: async () => (await import('./laborales')).COURSE_5_LABORALES,
+  },
 ];
 
 const cache = new Map<CourseId, CourseData>();

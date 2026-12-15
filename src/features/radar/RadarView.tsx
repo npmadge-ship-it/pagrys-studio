@@ -13,6 +13,7 @@ import {
   BrokerRcCalculator,
   EpsLatencyCalculator,
   Uit2026Calculator,
+  VidaLeyCalculator,
 } from '../calculators/MiniCalculators';
 
 interface RadarViewProps {
@@ -95,8 +96,8 @@ export const RadarView: React.FC<RadarViewProps> = ({
           Matriz Maestra, Contrastes y Calculadoras
         </h1>
         <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
-          Consolida plazos, números duros, los 7 contrastes inter-curso críticos y las 3
-          mini-calculadoras didácticas del programa.
+          Consolida plazos, números duros, los {contrasts.length} contrastes inter-curso críticos y
+          las 4 mini-calculadoras didácticas del programa.
         </p>
       </header>
 
@@ -132,7 +133,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
           }`}
         >
           <GitCompare className="h-4 w-4" />
-          7 Contrastes Inter-Curso ({contrasts.length})
+          Contrastes Inter-Curso ({contrasts.length})
         </button>
         <button
           type="button"
@@ -145,7 +146,7 @@ export const RadarView: React.FC<RadarViewProps> = ({
               : 'border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
           }`}
         >
-          <Calculator className="h-4 w-4" />3 Mini-Calculadoras
+          <Calculator className="h-4 w-4" />4 Mini-Calculadoras
         </button>
       </div>
 
@@ -408,12 +409,13 @@ export const RadarView: React.FC<RadarViewProps> = ({
         </div>
       )}
 
-      {/* ================= 3 MINI-CALCULADORAS ================= */}
+      {/* ================= 4 MINI-CALCULADORAS ================= */}
       {tab === 'calculators' && (
         <div className="editorial-measure space-y-4">
           <EpsLatencyCalculator />
           <BrokerRcCalculator />
           <Uit2026Calculator />
+          <VidaLeyCalculator />
         </div>
       )}
     </div>

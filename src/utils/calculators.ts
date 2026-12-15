@@ -94,3 +94,67 @@ export function convertUit2026(uitAmount: number): UitConversionResult {
     usd: Number((safeUit * UIT_2026_USD).toFixed(2)),
   };
 }
+
+export type VidaLeyContingency =
+  | 'muerte-natural'
+  | 'muerte-accidental'
+  | 'invalidez-accidental';
+
+export interface VidaLeyCalcResult {
+  contingency: VidaLeyContingency;
+  multiplier: 16 | 32;
+  realRemunerationPen: number;
+  declaredRemunerationPen: number;
+  beneficiariesCount: number;
+  totalCapitalPen: number;
+  insurerCoversPen: number;
+  employerGapPen: number;
+  sharePerBeneficiaryPen: number;
+  employerSharePerBeneficiaryPen: number;
+}
+
+/**
+ * Curso 5 (D. Leg. 688, Arts. 7 y 12; PPT Láms. 12, 38 y 39) — Liquidación Vida Ley:
+ * - Muerte natural: 16 remuneraciones (promedio último trimestre).
+ * - Muerte accidental / Invalidez total y permanente por accidente: 32 remuneraciones.
+ * - Subdeclaración: si lo declarado < remuneración asegurable real, el empleador asume la diferencia (Art. 7).
+ * - Concurrencia: dentro del mismo orden legal, reparto en partes iguales (Art. 1).
+ */
+export function calcVidaLey(
+  contingency: VidaLeyContingency,
+  realRemunerationPen: number,
+  declaredRemunerationPen: number,
+  beneficiariesCount = 1
+): VidaLeyCalcResult {
+  const multiplier: 16 | 32 = contingency === 'muerte-natural' ? 16 : 32;
+  const safeReal =
+    Number.isFinite(realRemunerationPen) && realRemunerationPen > 0 ? realRemunerationPen : 0;
+  const safeDeclaredRaw =
+    Number.isFinite(declaredRemunerationPen) && declaredRemunerationPen >= 0
+      ? declaredRemunerationPen
+      : safeReal;
+  const effectiveDeclared = Math.min(safeReal, safeDeclaredRaw);
+  const safeBeneficiaries =
+    contingency === 'invalidez-accidental'
+      ? 1
+      : Math.max(1, Math.min(20, Math.floor(Number.isFinite(beneficiariesCount) ? beneficiariesCount : 1)));
+
+  const totalCapitalPen = Number((safeReal * multiplier).toFixed(2));
+  const insurerCoversPen = Number((effectiveDeclared * multiplier).toFixed(2));
+  const employerGapPen = Number(Math.max(0, totalCapitalPen - insurerCoversPen).toFixed(2));
+  const sharePerBeneficiaryPen = Number((totalCapitalPen / safeBeneficiaries).toFixed(2));
+  const employerSharePerBeneficiaryPen = Number((employerGapPen / safeBeneficiaries).toFixed(2));
+
+  return {
+    contingency,
+    multiplier,
+    realRemunerationPen: safeReal,
+    declaredRemunerationPen: safeDeclaredRaw,
+    beneficiariesCount: safeBeneficiaries,
+    totalCapitalPen,
+    insurerCoversPen,
+    employerGapPen,
+    sharePerBeneficiaryPen,
+    employerSharePerBeneficiaryPen,
+  };
+}

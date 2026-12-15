@@ -65,8 +65,9 @@ async function main() {
   const { COURSE_2_MARCO } = await importTsModule('src/data/courses/marco.ts');
   const { COURSE_3_MICRO } = await importTsModule('src/data/courses/micro.ts');
   const { COURSE_4_OBLIGATORIOS } = await importTsModule('src/data/courses/obligatorios.ts');
+  const { COURSE_5_LABORALES } = await importTsModule('src/data/courses/laborales.ts');
   const { INTER_COURSE_CONTRASTS } = await importTsModule('src/data/crossCourse.ts');
-  const { calcEpsLatency, calcBrokerRc, convertUit2026 } = await importTsModule(
+  const { calcEpsLatency, calcBrokerRc, convertUit2026, calcVidaLey } = await importTsModule(
     'src/utils/calculators.ts'
   );
   const { applyErrorBankOutcome } = await importTsModule('src/utils/errorBank.ts');
@@ -79,7 +80,13 @@ async function main() {
   } = await importTsModule('src/utils/storage.ts');
   const { buildSearchIndex, filterSearchIndex } = await importTsModule('src/utils/search.ts');
 
-  const courses = [COURSE_1_INTRO, COURSE_2_MARCO, COURSE_3_MICRO, COURSE_4_OBLIGATORIOS];
+  const courses = [
+    COURSE_1_INTRO,
+    COURSE_2_MARCO,
+    COURSE_3_MICRO,
+    COURSE_4_OBLIGATORIOS,
+    COURSE_5_LABORALES,
+  ];
 
   /* =========================================================================
    * BLOQUE 1 — INTEGRIDAD DE DATOS (CONTRA TRUNCAMIENTO)
@@ -224,14 +231,44 @@ async function main() {
     `#01="${seg01?.name}", #29="${seg29?.name}" (${seg29?.legalBasis})`
   );
 
+  // --- Curso 5 (laborales) ---
+  const c5FullJson = JSON.stringify(COURSE_5_LABORALES.modules);
+  const c5HasCasoLuis =
+    /Transportes Sur Andino/i.test(c5FullJson) &&
+    c5FullJson.includes('107,616') &&
+    c5FullJson.includes('18,016') &&
+    c5FullJson.includes('vida-ley');
+  const c5HasSctrSyllabus =
+    COURSE_5_LABORALES.modules[4]?.subsections.every((s) => s.badge?.kind === 'syllabus-only') ??
+    false;
+
+  check(
+    'B1 · Curso 5',
+    'Conteos exactos laborales.ts (5 mód., 5 cmp., 10 trampas, 20 fc., 20 mcq., 3 errata)',
+    COURSE_5_LABORALES.modules.length === 5 &&
+      COURSE_5_LABORALES.masterFacts.length >= 20 &&
+      COURSE_5_LABORALES.comparisons.length === 5 &&
+      COURSE_5_LABORALES.trapCases.length === 10 &&
+      COURSE_5_LABORALES.flashcards.length === 20 &&
+      COURSE_5_LABORALES.mcqQuestions.length >= 20 &&
+      COURSE_5_LABORALES.errata.length === 3,
+    `mod=${COURSE_5_LABORALES.modules.length}, facts=${COURSE_5_LABORALES.masterFacts.length}, cmp=${COURSE_5_LABORALES.comparisons.length}, trap=${COURSE_5_LABORALES.trapCases.length}, fc=${COURSE_5_LABORALES.flashcards.length}, err=${COURSE_5_LABORALES.errata.length}, mcq=${COURSE_5_LABORALES.mcqQuestions.length}`
+  );
+  check(
+    'B1 · Curso 5',
+    'Caso Luis (S/ 107,616 / S/ 18,016) + calculadora vida-ley + módulo SCTR syllabus-only',
+    c5HasCasoLuis && c5HasSctrSyllabus,
+    `casoLuis=${c5HasCasoLuis}, sctrSyllabusOnly=${c5HasSctrSyllabus}`
+  );
+
   // --- Inter-curso (crossCourse + Matriz Maestra) ---
   const allMasterFacts = courses.flatMap((c) => c.masterFacts);
   const factCourses = new Set(allMasterFacts.map((f) => f.courseId));
   check(
     'B1 · Inter-curso',
-    '7 contrastes inter-curso + Matriz Maestra con los 4 cursos',
-    INTER_COURSE_CONTRASTS.length === 7 &&
-      ['c1', 'c2', 'c3', 'c4'].every((id) => factCourses.has(id)),
+    '8 contrastes inter-curso + Matriz Maestra con los 5 cursos',
+    INTER_COURSE_CONTRASTS.length === 8 &&
+      ['c1', 'c2', 'c3', 'c4', 'c5'].every((id) => factCourses.has(id)),
     `contrastes=${INTER_COURSE_CONTRASTS.length}, cursosEnMatriz=[${[...factCourses].join(',')}], totalFilas=${allMasterFacts.length}`
   );
 
@@ -251,8 +288,8 @@ async function main() {
 
   check(
     'B1 · Simulador',
-    '≥80 MCQ (≥20/curso), 4 opciones, 0 binarias, 100% explicación y sustento',
-    allMcqs.length >= 80 &&
+    '≥100 MCQ (≥20/curso), 4 opciones, 0 binarias, 100% explicación y sustento',
+    allMcqs.length >= 100 &&
       courses.every((c) => c.mcqQuestions.length >= 20) &&
       badOptionCount.length === 0 &&
       badCorrectKey.length === 0 &&
@@ -385,6 +422,21 @@ async function main() {
     `1→S/${u1}, 0.60%→S/${u006}, 5→S/${u5}, 4→S/${u4}`
   );
 
+  // 3b. Calculadora Vida Ley (Caso Luis + Lám. 12)
+  const vlLuis = calcVidaLey('muerte-accidental', 3363, 2800, 4);
+  const vlNat = calcVidaLey('muerte-natural', 2500, 2500, 2);
+  check(
+    'B2 · Calc Vida Ley',
+    'Caso Luis: 3363/2800 (32×) → 107616 (89600+18016), 26904 c/u; Natural 2500→40000',
+    vlLuis.totalCapitalPen === 107616 &&
+      vlLuis.insurerCoversPen === 89600 &&
+      vlLuis.employerGapPen === 18016 &&
+      vlLuis.sharePerBeneficiaryPen === 26904 &&
+      vlNat.totalCapitalPen === 40000 &&
+      vlNat.employerGapPen === 0,
+    `luisTotal=${vlLuis.totalCapitalPen}, poliza=${vlLuis.insurerCoversPen}, emp=${vlLuis.employerGapPen}, cu=${vlLuis.sharePerBeneficiaryPen}, nat=${vlNat.totalCapitalPen}`
+  );
+
   // 4. Banco de Errores
   let bank = {};
   bank = applyErrorBankOutcome(bank, { itemId: 'c1-q-01', kind: 'mcq', courseId: 'c1', isCorrect: false });
@@ -419,7 +471,7 @@ async function main() {
   const richState = {
     ...createDefaultState(),
     theme: 'dark',
-    completedModules: { 'c1-m1': true, 'c2-m3': true },
+    completedModules: { 'c1-m1': true, 'c2-m3': true, 'c5-m1': true },
     flashcards: {
       'c1-fc-01': {
         status: 'mastered',
@@ -449,6 +501,7 @@ async function main() {
     imported.state.theme === 'dark' &&
     imported.state.completedModules['c1-m1'] === true &&
     imported.state.completedModules['c2-m3'] === true &&
+    imported.state.completedModules['c5-m1'] === true &&
     imported.state.flashcards['c1-fc-01']?.status === 'mastered' &&
     imported.state.errorBank['c3-trap-01']?.consecutiveCorrect === 1;
 
@@ -463,26 +516,28 @@ async function main() {
   );
   check(
     'B2 · Persistencia',
-    'Export → Import preserva módulos, flashcards, Banco de Errores y tema',
+    'Export → Import preserva módulos (incl. C5), flashcards, Banco de Errores y tema',
     roundTripOk,
     `ok=${imported.ok}, theme=${imported.ok ? imported.state.theme : 'err'}, mods=${imported.ok ? Object.keys(imported.state.completedModules).length : 0}, fc=${imported.ok ? Object.keys(imported.state.flashcards).length : 0}, bank=${imported.ok ? Object.keys(imported.state.errorBank).length : 0}`
   );
 
-  // Extra B2: Verificar motor Cmd+K ("SOED" -> #15, "15 días hábiles" -> Art. 14 Microseguros)
+  // Extra B2: Verificar motor Cmd+K ("SOED" -> #15, "15 días hábiles" -> Art. 14 Microseguros, "ROCSVL" -> C5)
   const searchIndex = buildSearchIndex(courses, INTER_COURSE_CONTRASTS);
   const resSoed = filterSearchIndex(searchIndex, 'SOED', 10);
   const res15Hab = filterSearchIndex(searchIndex, '15 días hábiles', 10);
+  const resRocsvl = filterSearchIndex(searchIndex, 'ROCSVL', 10);
   const soedHits15 = resSoed.some((r) => r.target.itemId === 'c4-seg-15');
   const habHitsArt14 = res15Hab.some(
     (r) =>
       r.courseId === 'c3' &&
       (/Art\.\s*14/i.test(r.title) || /Art\.\s*14/i.test(r.sourceRef ?? ''))
   );
+  const rocsvlHitsC5 = resRocsvl.some((r) => r.courseId === 'c5');
   check(
     'B2 · Search',
-    'Motor Cmd+K: "SOED" → #15 y "15 días hábiles" → Art. 14 Microseguros',
-    soedHits15 && habHitsArt14,
-    `index=${searchIndex.length}, SOED_top="${resSoed[0]?.title}", 15hab_top="${res15Hab[0]?.title}"`
+    'Motor Cmd+K: "SOED" → #15, "15 días hábiles" → Art. 14 y "ROCSVL" → Curso 5',
+    soedHits15 && habHitsArt14 && rocsvlHitsC5,
+    `index=${searchIndex.length}, SOED_top="${resSoed[0]?.title}", 15hab_top="${res15Hab[0]?.title}", ROCSVL_top="${resRocsvl[0]?.title}"`
   );
 
   console.log('\n----------------------------------------------------------------');

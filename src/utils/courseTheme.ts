@@ -136,6 +136,31 @@ const C4_THEME: CourseThemeTokens = {
   highlightRing: 'border-[#B45309] ring-2 ring-[#B45309]/20 dark:border-[#FBBF24] dark:ring-[#FBBF24]/25',
 };
 
+const C5_THEME: CourseThemeTokens = {
+  id: 'c5',
+  accentHex: '#6D28D9',
+  darkAccentHex: '#A78BFA',
+  softBgHex: '#F5F3FF',
+  borderHex: '#DDD6FE',
+  pill: 'bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] dark:bg-[#6D28D9]/20 dark:text-[#C4B5FD] dark:border-[#A78BFA]/35',
+  chip: 'bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] dark:bg-[#6D28D9]/25 dark:text-[#C4B5FD] dark:border-[#A78BFA]/35',
+  sidebarBadge: 'bg-[#6D28D9]/30 text-[#C4B5FD] border border-[#A78BFA]/35',
+  sidebarActiveBg: 'bg-[#6D28D9]/25 text-white',
+  barBg: 'bg-[#6D28D9] dark:bg-[#A78BFA]',
+  progressBar: 'bg-[#6D28D9] dark:bg-[#A78BFA]',
+  cardTopBorder: 'border-t-[3px] border-t-[#6D28D9] dark:border-t-[#A78BFA]',
+  accentText: 'text-[#6D28D9] dark:text-[#A78BFA]',
+  tabActive: 'border-b-2 border-[#6D28D9] text-[#6D28D9] dark:border-[#A78BFA] dark:text-[#C4B5FD]',
+  moduleActive:
+    'bg-[#F5F3FF] text-[#5B21B6] font-semibold dark:bg-[#6D28D9]/20 dark:text-[#C4B5FD]',
+  dotBg: 'bg-[#6D28D9] dark:bg-[#A78BFA]',
+  filterActive:
+    'border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9] font-semibold dark:border-[#A78BFA] dark:bg-[#6D28D9]/25 dark:text-[#C4B5FD]',
+  solidButton:
+    'bg-[#6D28D9] text-white hover:bg-[#5B21B6] dark:bg-[#7C3AED] dark:text-white dark:hover:bg-[#6D28D9]',
+  highlightRing: 'border-[#6D28D9] ring-2 ring-[#6D28D9]/20 dark:border-[#A78BFA] dark:ring-[#A78BFA]/25',
+};
+
 const CROSS_THEME: CourseThemeTokens = {
   id: 'cross',
   accentHex: '#2563EB',
@@ -166,6 +191,7 @@ export const COURSE_THEMES: Record<string, CourseThemeTokens> = {
   c2: C2_THEME,
   c3: C3_THEME,
   c4: C4_THEME,
+  c5: C5_THEME,
   cross: CROSS_THEME,
 };
 

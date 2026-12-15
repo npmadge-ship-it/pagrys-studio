@@ -5,7 +5,9 @@ import {
   UIT_2026_TC,
   calcBrokerRc,
   calcEpsLatency,
+  calcVidaLey,
   convertUit2026,
+  type VidaLeyContingency,
 } from '../../utils/calculators';
 
 const fmtPEN = (n: number) =>
@@ -286,8 +288,217 @@ export const Uit2026Calculator: React.FC = () => {
   );
 };
 
+export const VidaLeyCalculator: React.FC = () => {
+  const [contingency, setContingency] = useState<VidaLeyContingency>('muerte-accidental');
+  const [realRem, setRealRem] = useState<number>(3363);
+  const [declaredRem, setDeclaredRem] = useState<number>(2800);
+  const [beneficiaries, setBeneficiaries] = useState<number>(4);
+
+  const res = calcVidaLey(contingency, realRem, declaredRem, beneficiaries);
+
+  const applyPreset = (
+    c: VidaLeyContingency,
+    real: number,
+    declared: number,
+    ben: number
+  ) => {
+    setContingency(c);
+    setRealRem(real);
+    setDeclaredRem(declared);
+    setBeneficiaries(ben);
+  };
+
+  return (
+    <div className="exec-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <Calculator className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" />
+          <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            Mini-Calculadora: Liquidación y Subdeclaración Vida Ley
+          </h4>
+        </div>
+        <span className="legal-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          Curso 5 · D. Leg. 688 Arts. 7, 12 y 14
+        </span>
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={() => applyPreset('muerte-accidental', 3363, 2800, 4)}
+          className="rounded-md border border-[#DDD6FE] bg-[#F5F3FF] px-2.5 py-1 text-[11px] font-medium text-[#6D28D9] hover:bg-[#EDE9FE] dark:border-[#A78BFA]/35 dark:bg-[#6D28D9]/20 dark:text-[#C4B5FD]"
+        >
+          Caso Luis (Láms. 38–39): S/ 3,363 vs. S/ 2,800 · 4 benef.
+        </button>
+        <button
+          type="button"
+          onClick={() => applyPreset('muerte-natural', 2500, 2500, 3)}
+          className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#CBD5E1]"
+        >
+          Ejemplo Lám. 12: S/ 2,500 (Natural · 16 rem.)
+        </button>
+        <button
+          type="button"
+          onClick={() => applyPreset('invalidez-accidental', 2500, 2500, 1)}
+          className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#CBD5E1]"
+        >
+          Ejemplo Lám. 12: S/ 2,500 (Invalidez · 32 rem.)
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div className="space-y-3">
+          <div>
+            <span className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1.5">
+              Contingencia (Art. 12 D. Leg. 688)
+            </span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'muerte-natural', label: 'Natural (16×)' },
+                  { id: 'muerte-accidental', label: 'Accidente (32×)' },
+                  { id: 'invalidez-accidental', label: 'Invalidez (32×)' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setContingency(opt.id)}
+                  className={`min-h-[38px] rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
+                    contingency === opt.id
+                      ? 'border-[#6D28D9] bg-[#F5F3FF] text-[#6D28D9] font-semibold dark:border-[#A78BFA] dark:bg-[#6D28D9]/25 dark:text-[#C4B5FD]'
+                      : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-slate-50 dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#CBD5E1]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label
+                htmlFor="calc-vl-real"
+                className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+              >
+                Rem. asegurable real (S/)
+              </label>
+              <input
+                id="calc-vl-real"
+                type="number"
+                min={0}
+                step={50}
+                value={realRem}
+                onChange={(e) => setRealRem(Number(e.target.value))}
+                className="legal-mono w-full min-h-[42px] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#F1F5F9]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="calc-vl-declared"
+                className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+              >
+                Declarada en póliza (S/)
+              </label>
+              <input
+                id="calc-vl-declared"
+                type="number"
+                min={0}
+                step={50}
+                value={declaredRem}
+                onChange={(e) => setDeclaredRem(Number(e.target.value))}
+                className="legal-mono w-full min-h-[42px] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#F1F5F9]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="calc-vl-ben"
+                className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+              >
+                Beneficiarios mismo orden
+              </label>
+              <input
+                id="calc-vl-ben"
+                type="number"
+                min={1}
+                max={20}
+                disabled={contingency === 'invalidez-accidental'}
+                value={res.beneficiariesCount}
+                onChange={(e) => setBeneficiaries(Number(e.target.value))}
+                className="legal-mono w-full min-h-[42px] rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] disabled:opacity-50 dark:border-[#30363D] dark:bg-[#0D1117] dark:text-[#F1F5F9]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1F2937] dark:bg-[#0D1117]/70 space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Capital legal ({res.multiplier} × {fmtPEN(res.realRemunerationPen)})
+            </span>
+            <span className="legal-mono whitespace-nowrap shrink-0 text-lg font-bold text-[#6D28D9] dark:text-[#A78BFA]">
+              {fmtPEN(res.totalCapitalPen)}
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">Cubre la póliza</span>
+            <span className="legal-mono whitespace-nowrap shrink-0 text-sm font-semibold text-[#0F172A] dark:text-[#E2E8F0]">
+              {fmtPEN(res.insurerCoversPen)}
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Paga empleador por subdeclaración (Art. 7)
+            </span>
+            <span
+              className={`legal-mono whitespace-nowrap shrink-0 text-sm font-bold ${
+                res.employerGapPen > 0
+                  ? 'text-[#DC2626] dark:text-red-400'
+                  : 'text-[#059669] dark:text-emerald-400'
+              }`}
+            >
+              {fmtPEN(res.employerGapPen)}
+            </span>
+          </div>
+          <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1F2937] text-xs text-[#334155] dark:text-[#CBD5E1]">
+            {contingency === 'invalidez-accidental' ? (
+              <span>
+                Se abona <strong className="font-semibold">directamente al trabajador</strong> (Art.
+                12 c) en sustitución del capital por fallecimiento (Art. 4).
+              </span>
+            ) : (
+              <span>
+                Concurrencia ({res.beneficiariesCount} benef.):{' '}
+                <strong className="legal-mono font-semibold">
+                  {fmtPEN(res.sharePerBeneficiaryPen)}
+                </strong>{' '}
+                c/u
+                {res.employerGapPen > 0 && (
+                  <>
+                    {' '}
+                    (incluye{' '}
+                    <span className="legal-mono font-medium">
+                      {fmtPEN(res.employerSharePerBeneficiaryPen)}
+                    </span>{' '}
+                    del empleador)
+                  </>
+                )}
+                .
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const MiniCalculatorById: React.FC<{ id: CalculatorId }> = ({ id }) => {
   if (id === 'eps-latency') return <EpsLatencyCalculator />;
   if (id === 'broker-rc') return <BrokerRcCalculator />;
+  if (id === 'vida-ley') return <VidaLeyCalculator />;
   return <Uit2026Calculator />;
 };
